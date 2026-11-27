@@ -143,6 +143,7 @@ function Avatar({ src, name, className = `` }) {
 
 export function Layout() {
   const phone = useIsPhone();
+  const sozinho = useStore().members.length === 1;
   const { pathname } = useLocation();
   let { state, extras } = useStore(),
     [t, n] = useState(false),
@@ -272,7 +273,9 @@ export function Layout() {
               {greeting()}, {myName}
             </span>
             <span className="block text-sm text-ink/55">
-              Aqui está o resumo da vida financeira de vocês.
+              {sozinho
+                ? `Aqui está o resumo da sua vida financeira.`
+                : `Aqui está o resumo da vida financeira de vocês.`}
             </span>
           </span>
           <span className="flex items-center gap-1.5 sm:gap-2">

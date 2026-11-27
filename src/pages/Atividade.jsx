@@ -61,7 +61,7 @@ export function ActivityPage() {
         ))}
         {value4.length === 0 && (
           <li className="p-4">
-            Nada por aqui ainda. Tudo o que vocês lançarem aparece nesta lista.
+            Nada por aqui ainda. Tudo o que for lançado aparece nesta lista.
           </li>
         )}
       </ol>

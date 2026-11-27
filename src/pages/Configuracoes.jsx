@@ -115,7 +115,7 @@ export function CategoriesSettings() {
       tour="config-categorias"
       icon={LayersIcon}
       title="Categorias das contas"
-      subtitle="Defina quais categorias vocês usam no controle financeiro."
+      subtitle="Defina quais categorias entram no controle financeiro."
     >
       <div className="rounded-2xl border border-line divide-y divide-line overflow-hidden">
         {visiveis.map((item) => (
@@ -542,7 +542,11 @@ export function SettingsPage() {
           <SettingsCard
             icon={UsersIcon}
             title="Perfil do lar"
-            subtitle="Identificação do lar de vocês."
+            subtitle={
+              members.length === 1
+                ? `Use sozinho(a) ou convide o seu par.`
+                : `Identificação do lar de vocês.`
+            }
           >
             <HouseholdName />
             <p className="label mb-2">Membros</p>
@@ -613,7 +617,11 @@ export function SettingsPage() {
             <SettingsCard
               icon={UserRoundIcon}
               title="Conta"
-              subtitle="Seus dados ficam no Firebase de vocês e sincronizam nos dois celulares."
+              subtitle={
+                members.length === 1
+                  ? `Seus dados ficam no Firebase e sincronizam em todos os seus aparelhos.`
+                  : `Seus dados ficam no Firebase de vocês e sincronizam nos dois celulares.`
+              }
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm flex items-center gap-2">

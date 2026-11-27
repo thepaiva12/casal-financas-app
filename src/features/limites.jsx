@@ -192,7 +192,7 @@ export function LimitDialog({ target, onClose }) {
   return (
     <Modal title={`Limite · ${value3}`} onClose={onClose}>
       <p className="text-sm mb-3">
-        {`Quanto vocês querem gastar no máximo por mês em `}
+        {`Quanto gastar no máximo por mês em `}
         {value3}. O app avisa em 80% e quando passar.
       </p>
       <Field label="Limite por mês" error={selectedItem}>
