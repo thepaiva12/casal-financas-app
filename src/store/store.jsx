@@ -1,3 +1,4 @@
+import { invoiceFor, invoiceMonths } from "../lib/cartao";
 import {
   createContext,
   useCallback,
@@ -31,6 +32,8 @@ export const ENTITY_BY_COLLECTION = {
   goals: `goal`,
   goalMovements: `goalMovement`,
   limits: `limit`,
+  cards: `card`,
+  cardPurchases: `cardPurchase`,
 };
 
 export const newId = () => crypto.randomUUID().replace(/-/g, ``).slice(0, 20);
@@ -249,6 +252,83 @@ export function useStoreActions(e, t, n) {
       }
     }
   }, [e.incomes, e.billOccurrences, r, o]);
+  // Fatura do cartão = uma conta do mês, criada e atualizada sozinha a partir
+  // das compras (só com dados do servidor, e uma tentativa por valor)
+  const triedInvoices = useRef(new Set());
+  useEffect(() => {
+    if (n.serverSynced === false) return;
+    for (const card of e.cards ?? []) {
+      if (card.deletedAt) continue;
+      const meses = new Set(invoiceMonths(card, e.cardPurchases ?? []));
+      for (const occ of e.billOccurrences)
+        if (occ.cardId === card.id && !occ.deletedAt) meses.add(occ.month);
+      for (const mes of meses) {
+        const id = `fatura_${card.id}_${mes}`;
+        const f = invoiceFor(
+          card,
+          e.cardPurchases ?? [],
+          mes,
+          r,
+          incomeByMember({ members: r, incomes: e.incomes.filter((i) => i.month === mes) }),
+        );
+        const occ = e.billOccurrences.find((o) => o.id === id);
+        const pagantes = Object.entries(f.shares).filter(([, v]) => v > 0);
+        const payer = pagantes.length === 1 ? pagantes[0][0] : `both`;
+        const chave = `${id}:${f.total}:${JSON.stringify(f.shares)}:${occ?.deletedAt ?? ``}`;
+        if (triedInvoices.current.has(chave)) continue;
+        if (!occ) {
+          if (f.total <= 0) continue;
+          triedInvoices.current.add(chave);
+          a(
+            `billOccurrences`,
+            {
+              billId: null,
+              cardId: card.id,
+              month: mes,
+              name: `Fatura ${card.name}`,
+              categoryId: `cat-cartao`,
+              payer,
+              split: null,
+              sources: null,
+              amountCents: f.total,
+              shares: f.shares,
+              installmentNumber: null,
+              installmentTotal: null,
+              dueDate: f.dueDate,
+              status: `pending`,
+              paidAt: null,
+              paidBy: null,
+              clonedFrom: null,
+            },
+            id,
+            { silent: true },
+          );
+        } else if (occ.status === `pending`) {
+          if (f.total <= 0 && !occ.deletedAt) {
+            triedInvoices.current.add(chave);
+            s(`billOccurrences`, id);
+          } else if (
+            f.total > 0 &&
+            (occ.deletedAt ||
+              occ.amountCents !== f.total ||
+              JSON.stringify(occ.shares) !== JSON.stringify(f.shares) ||
+              occ.name !== `Fatura ${card.name}` ||
+              occ.dueDate !== f.dueDate)
+          ) {
+            triedInvoices.current.add(chave);
+            o(`billOccurrences`, id, {
+              amountCents: f.total,
+              shares: f.shares,
+              payer,
+              name: `Fatura ${card.name}`,
+              dueDate: f.dueDate,
+              ...(occ.deletedAt ? { deletedAt: null, deletedBy: null } : {}),
+            });
+          }
+        }
+      }
+    }
+  }, [e.cards, e.cardPurchases, e.billOccurrences, e.incomes, r, a, o, s, n.serverSynced]);
   useEffect(() => {
     let t = groupCategories(e.categories);
     for (let e of t.create)

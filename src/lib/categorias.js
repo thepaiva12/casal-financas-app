@@ -101,6 +101,12 @@ export const DEFAULT_CATEGORIES = [
     icon: `calendar`,
     group: `daily`,
   },
+  {
+    id: `cat-cartao`,
+    name: `Cartão de crédito`,
+    icon: `credit-card`,
+    group: `non-essential`,
+  },
 ];
 
 export const EXTRA_CATEGORY_ICONS = [

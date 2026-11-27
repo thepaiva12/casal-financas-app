@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ItemDetails } from "../components/DetalhesItem";
+import { firstDueMonth, installmentAmounts } from "../lib/cartao";
 import { LeftoverForecast } from "../components/Previsao";
 import {
   DetailRow,
@@ -47,6 +48,11 @@ export function ExpenseForm({ expense, onClose }) {
     [value13, ee] = useState(expense?.date ?? value4),
     [te, ne] = useState(null),
     [re, value14] = useState(expense?.fundedByGoal ?? ``),
+    // cartão de crédito (só para gasto novo): compra vai para a fatura
+    [cartaoId, setCartaoId] = useState(``),
+    [parcelas, setParcelas] = useState(`1`),
+    cartoes = (state.cards ?? []).filter((c) => !c.deletedAt),
+    cartao = cartoes.find((c) => c.id === cartaoId),
     [ie, S] = useState(() =>
       Object.fromEntries(
         members.map((item) => [item, expense?.sources?.[item] ?? `salary`]),
@@ -119,6 +125,23 @@ export function ExpenseForm({ expense, onClose }) {
       return ne(`Data inválida`);
     if (de && !isValidInstallment(de.bal, C))
       return ne(`A meta ${de.g.name} só tem ${formatMoney(de.bal)}`);
+    if (cartao) {
+      create(`cardPurchases`, {
+        cardId: cartao.id,
+        description: value7.trim().slice(0, 120),
+        amountCents: C,
+        installments: Number(parcelas),
+        date: value13,
+        firstDueMonth: firstDueMonth(value13, cartao.closingDay, cartao.dueDay),
+        payer: value9 === `household` ? `both` : value11,
+        split: value9 === `household` ? { mode: `equal` } : null,
+        spentBy: value11,
+        kind: value9,
+        categoryId: `cat-cartao`,
+      });
+      onClose();
+      return;
+    }
     let details = {
       amountCents: C,
       description: value7.trim(),
@@ -228,7 +251,63 @@ export function ExpenseForm({ expense, onClose }) {
           onChange={(event) => ee(event.target.value)}
         />
       </Field>
-      {value3 && expense.fundedByGoal ? (
+      {!value3 && cartoes.length > 0 && !re && (
+        <div className="grid grid-cols-[1fr_auto] gap-3">
+          <Field label="Pagar com">
+            <select
+              className="field"
+              value={cartaoId}
+              onChange={(event) => setCartaoId(event.target.value)}
+            >
+              <option value="">Dinheiro, Pix ou débito</option>
+              {cartoes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Cartão {c.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {cartao && (
+            <Field label="Parcelas">
+              <select
+                className="field"
+                value={parcelas}
+                onChange={(event) => setParcelas(event.target.value)}
+              >
+                {Array.from({ length: 24 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}×
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+        </div>
+      )}
+      {cartao && C !== null && isValidDayInMonth(value13, monthOf(value13)) && (
+        <p className="box p-3 text-sm mb-3">
+          {(() => {
+            const mes = firstDueMonth(value13, cartao.closingDay, cartao.dueDay);
+            const n = Number(parcelas);
+            return (
+              <>
+                Cai na fatura de <b>{monthLabel(mes)}</b> (vence dia{" "}
+                {cartao.dueDay})
+                {n > 1 && (
+                  <>
+                    {" "}
+                    em <b>{n}×</b> de{" "}
+                    <Money cents={installmentAmounts(C, n)[1]} />
+                  </>
+                )}
+                . A fatura entra em Contas e desconta do caixa no mês em que
+                vence.
+              </>
+            );
+          })()}
+        </p>
+      )}
+      {cartao ? null : value3 && expense.fundedByGoal ? (
         <p className="box p-2 text-sm mb-3">
           {`Pago pela meta `}
           {state.goals.find((item) => item.id === expense.fundedByGoal)?.name}.
@@ -258,7 +337,7 @@ export function ExpenseForm({ expense, onClose }) {
           </Field>
         )
       )}
-      {!de && (
+      {!de && !cartao && (
         <div className="mb-3">
           <span className="label block mb-1">Sai de</span>
           {se.map((item) => (
@@ -315,20 +394,20 @@ export function ExpenseForm({ expense, onClose }) {
           </p>
         </div>
       )}
-      {result && !de && (
+      {result && !de && !cartao && (
         <LeftoverForecast
           rows={oe.preview(result, me)}
           monthName={monthLabel(ae)}
         />
       )}
-      {C !== null && !de && (
+      {C !== null && !de && !cartao && (
         <LimitWarning
           month={ae}
           categoryId="cat-dia-a-dia"
           addCents={C - (me ? expense.amountCents : 0)}
         />
       )}
-      {fe && (
+      {fe && !cartao && (
         <div
           className={`box p-2 mb-4 flex justify-between text-sm ${fe.after < 0 ? `danger` : ``}`}
         >

@@ -4,6 +4,7 @@ import {
   PanelLeftOpen as PanelLeftOpenIcon,
   ArrowDownLeft as ArrowDownLeftIcon,
   ChartColumn as ChartColumnIcon,
+  CreditCard as CreditCardIcon,
   FileText as FileTextIcon,
   LayoutDashboard as LayoutDashboardIcon,
   LogOut as LogOutIcon,
@@ -55,6 +56,7 @@ const BillsPage = lazyPage(() => import("./pages/Contas"), "BillsPage");
 const IncomesPage = lazyPage(() => import("./pages/Entradas"), "IncomesPage");
 const TrashPage = lazyPage(() => import("./pages/Lixeira"), "TrashPage");
 const GoalsPage = lazyPage(() => import("./pages/Metas"), "GoalsPage");
+const CardsPage = lazyPage(() => import("./pages/Cartoes"), "CardsPage");
 export const NAV_ITEMS = [
   {
     to: `/`,
@@ -75,6 +77,11 @@ export const NAV_ITEMS = [
     to: `/gastos`,
     label: `Gastos`,
     icon: ReceiptIcon,
+  },
+  {
+    to: `/cartoes`,
+    label: `Cartões`,
+    icon: CreditCardIcon,
   },
   {
     to: `/metas`,
@@ -313,6 +320,7 @@ export function Layout() {
               <Route path="/entradas" element={<IncomesPage />} />
               <Route path="/gastos" element={<ExpensesPage />} />
               <Route path="/metas" element={<GoalsPage />} />
+              <Route path="/cartoes" element={<CardsPage />} />
               <Route path="/analise" element={<AnalysisPage />} />
               <Route path="/atividade" element={<ActivityPage />} />
               <Route path="/lixeira" element={<TrashPage />} />

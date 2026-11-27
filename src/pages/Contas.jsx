@@ -1,4 +1,5 @@
 import {
+  CreditCard as CreditCardIcon,
   ChevronRight as ChevronRightIcon,
   Bell as BellIcon,
   CalendarPlus as CalendarPlusIcon,
@@ -45,6 +46,7 @@ import {
 import { formatMoney, parseMoney } from "../lib/dinheiro";
 import { SplitError, computeShares } from "../lib/divisao";
 import { buildIcs, googleCalendarLink } from "../lib/lembrete";
+import { useNavigate } from "react-router";
 import { useMonth } from "../store/mes";
 import { useMemberName, useMonthData, useStore } from "../store/store";
 // Clicar em qualquer parte da linha abre os detalhes, menos nos botões dela
@@ -326,7 +328,7 @@ export function BillForm({ occurrence, onClose }) {
     }, [_e, ve, ye, value3.data, occurrence]),
     xe = state.categories.filter(
       (item) =>
-        !item.archived && !item.deletedAt && item.id !== `cat-dia-a-dia`,
+        !item.archived && !item.deletedAt && item.id !== `cat-dia-a-dia` && item.id !== `cat-cartao`,
     );
   function Se() {
     let value17 = Number(ae);
@@ -972,6 +974,7 @@ const STATUS_TABS = [
 ];
 
 export function BillsPage() {
+  const navigate = useNavigate();
   const { month } = useMonth();
   const store = useStore();
   const { state, members, update } = store;
@@ -1080,16 +1083,27 @@ export function BillsPage() {
           label: `Lembrete de ${occ.name}`,
           onClick: () => setReminderFor(occ),
         },
-        {
-          icon: PencilIcon,
-          label: `Editar ${occ.name}`,
-          onClick: () => setEditing(occ),
-        },
-        {
-          icon: TrashIcon,
-          label: `Excluir ${occ.name}`,
-          onClick: () => setDeleting(occ),
-        },
+        // fatura do cartão é automática: muda pelas compras em Cartões
+        ...(occ.cardId
+          ? [
+              {
+                icon: CreditCardIcon,
+                label: `Ver compras de ${occ.name}`,
+                onClick: () => navigate(`/cartoes`),
+              },
+            ]
+          : [
+              {
+                icon: PencilIcon,
+                label: `Editar ${occ.name}`,
+                onClick: () => setEditing(occ),
+              },
+              {
+                icon: TrashIcon,
+                label: `Excluir ${occ.name}`,
+                onClick: () => setDeleting(occ),
+              },
+            ]),
       ].map(({ icon: Icon, label, onClick }) => (
         <button
           key={label}

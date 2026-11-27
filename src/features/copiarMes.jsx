@@ -60,6 +60,7 @@ export function planCopy(item) {
   if (item.include.bills) {
     let value3 = new Set();
     for (let occurrence of activeOnly(item.sourceOccurrences)) {
+      if (occurrence.cardId) continue; // fatura do cartão é automática
       let value4 = nextInstallment(
         occurrence.installmentNumber,
         occurrence.installmentTotal,

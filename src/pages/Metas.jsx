@@ -28,6 +28,7 @@ import { parseMoney } from "../lib/dinheiro";
 import { computeShares } from "../lib/divisao";
 import { useMonth } from "../store/mes";
 import { useMemberName, useMonthData, useStore } from "../store/store";
+import { ReserveCard } from "../features/saude";
 export const GOAL_STATUS_LABELS = {
   "on-track": `No ritmo`,
   behind: `! Atrasada`,
@@ -74,6 +75,9 @@ export function GoalsPage() {
       >
         Metas
       </PageHeader>
+      <div className="mb-4 max-w-xl">
+        <ReserveCard />
+      </div>
       <div data-tour="metas-saldos" className="grid grid-cols-3 gap-3 mb-4">
         {members.map((item) => (
           <div key={item} className="box p-3">

@@ -72,6 +72,7 @@ Cada passo tem uma **verificação**. Só avance quando ela passar.
 ## Mexendo no código
 - Telas em `src/pages/`, estado em `src/store/`, cálculos puros em `src/lib/` (com testes em `tests/`).
 - Valores sempre em centavos (`amountCents`). Datas como texto `AAAA-MM-DD`.
+- Cartão: compras ficam em `cardPurchases` e a fatura de cada mês é uma conta automática (`billOccurrences` com id `fatura_<cartão>_<mês>`). Ao criar uma coleção nova, inclua em `firestore.rules` e publique as regras antes do app.
 - Cores só pelos tokens de `src/index.css`. Os temas são `azul`, `rosa`, `preto` e `lilas`, e a lista também está em `firestore.rules`.
 - O tutorial usa atributos `data-tour="..."`. Mantenha esses atributos ao mudar o layout.
 - Antes de publicar: `npm test` e `npm run build`.

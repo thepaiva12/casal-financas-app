@@ -32,6 +32,8 @@ export const COLLECTIONS = [
   `goals`,
   `goalMovements`,
   `limits`,
+  `cards`,
+  `cardPurchases`,
 ];
 
 export function fromSnapshot(e) {

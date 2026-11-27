@@ -22,6 +22,14 @@ export const TRASH_COLLECTIONS = [
     coll: `goalMovements`,
     label: `Movimento de meta`,
   },
+  {
+    coll: `cardPurchases`,
+    label: `Compra no cartão`,
+  },
+  {
+    coll: `cards`,
+    label: `Cartão`,
+  },
 ];
 export const TRASH_DAY_MS = 864e5;
 export function TrashPage() {

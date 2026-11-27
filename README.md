@@ -30,6 +30,14 @@ Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cad
   - pessoais ou da casa;
   - importação de extrato do banco (CSV ou OFX).
 - **Metas:** guardar dinheiro, usar na compra e acompanhar o prazo.
+- **Cartão de crédito:**
+  - cadastro com dia de fechamento, vencimento e limite;
+  - compras à vista ou parceladas (até 24×), que caem na fatura certa;
+  - a fatura de cada mês vira uma conta, que entra no caixa e pode ser marcada como paga;
+  - limite comprometido e livre.
+- **Saúde financeira:**
+  - **reserva de emergência:** quantos meses do custo fixo o dinheiro guardado cobre (recomendado: 3 a 6);
+  - **regra 50/30/20:** necessidades, desejos e futuro, comparados com as entradas do mês.
 - **Histórico e lixeira:** quem fez cada alteração e quando. O que for apagado pode ser restaurado por 30 dias.
 - **Visual:**
   - tema Azul, Rosa, Preto ou Lilás, que cada pessoa escolhe para si;

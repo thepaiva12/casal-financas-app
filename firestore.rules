@@ -83,7 +83,20 @@ service cloud.firestore {
           && isMonth(d.month) && isDayOf(d.date, d.month)
           && sharesOk(hid, d.shares, d.amountCents))
         || (coll == 'limits'
-          && isCents(d.amountCents) && d.target is string && d.target.size() > 0 && d.target.size() <= 60);
+          && isCents(d.amountCents) && d.target is string && d.target.size() > 0 && d.target.size() <= 60)
+        || (coll == 'cards'
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+          && d.closingDay is int && d.closingDay >= 1 && d.closingDay <= 31
+          && d.dueDay is int && d.dueDay >= 1 && d.dueDay <= 31
+          && (d.limitCents == null || (d.limitCents is int && d.limitCents >= 0))
+          && memberOrBoth(hid, d.owner))
+        || (coll == 'cardPurchases'
+          && d.cardId is string && d.cardId.size() > 0
+          && d.description is string && d.description.size() > 0 && d.description.size() <= 120
+          && isCents(d.amountCents)
+          && d.installments is int && d.installments >= 1 && d.installments <= 24
+          && isMonth(d.firstDueMonth) && d.date is string
+          && memberOrBoth(hid, d.payer) && d.spentBy in hh(hid).memberIds);
       // Limite: saldo da meta (uso <= saldo) não dá para somar nas regras; validado no app.
     }
 
@@ -181,16 +194,16 @@ service cloud.firestore {
       // Itens do lar
       match /{coll}/{id} {
         allow read: if isMember(hid)
-          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits'];
+          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits', 'cards', 'cardPurchases'];
 
         allow create: if isMember(hid)
-          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits']
+          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits', 'cards', 'cardPurchases']
           && auditCreate(request.resource.data)
           && valid(hid, coll, request.resource.data)
           && historyWritten(hid, id, 1);
 
         allow update: if isMember(hid)
-          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits']
+          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits', 'cards', 'cardPurchases']
           && auditUpdate(request.resource.data, resource.data)
           && valid(hid, coll, request.resource.data)
           && historyWritten(hid, id, request.resource.data.rev);

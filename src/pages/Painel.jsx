@@ -20,6 +20,7 @@ import {
   SummaryCard,
 } from "../components/ui";
 import { LimitsSummary, groupKey, spentByCategory } from "../features/limites";
+import { ReserveCard, RuleCard } from "../features/saude";
 import { GROUP_LABELS, GROUP_ORDER } from "../lib/categorias";
 import { formatMoney } from "../lib/dinheiro";
 import {
@@ -452,6 +453,8 @@ export function DashboardPage() {
             </div>
           </Panel>
 
+          <RuleCard />
+
           <Panel
             title="Últimos lançamentos"
             icon={ListIcon}
@@ -638,6 +641,8 @@ export function DashboardPage() {
               />
             </div>
           </Panel>
+
+          <ReserveCard />
 
           <Panel title="Resumo rápido" className="hidden lg:block">
             <ul className="divide-y divide-line -my-1">

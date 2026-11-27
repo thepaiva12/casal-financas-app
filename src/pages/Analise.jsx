@@ -1,3 +1,4 @@
+import { RuleCard } from "../features/saude";
 import {
   ChevronDown as ChevronDownIcon,
   ChevronRight as ChevronRightIcon,
@@ -49,7 +50,14 @@ export function AnalysisPage() {
         />
       </div>
       <div data-tour="analise-conteudo">
-        {value === `month` && <PerPersonLeftover />}
+        {value === `month` && (
+          <>
+            <PerPersonLeftover />
+            <div className="mt-4">
+              <RuleCard />
+            </div>
+          </>
+        )}
         {value === `where` && <CategoryBreakdown />}
         {value === `evolution` && (
           <MonthSummary month={month} part="evolution" />

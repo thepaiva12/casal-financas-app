@@ -38,6 +38,20 @@ const STEPS = [
   {
     route: `/`,
     screen: `Painel`,
+    target: [`regra`],
+    title: `Regra 50/30/20`,
+    text: `Das entradas do mês, o ideal é até 50% em necessidades, até 30% em desejos e pelo menos 20% para o futuro. Vermelho mostra onde ajustar.`,
+  },
+  {
+    route: `/`,
+    screen: `Painel`,
+    target: [`reserva`],
+    title: `Reserva de emergência`,
+    text: `Quantos meses do custo fixo o dinheiro guardado cobre. O recomendado é de 3 a 6 meses.`,
+  },
+  {
+    route: `/`,
+    screen: `Painel`,
     target: [`meta`],
     title: `Meta em destaque`,
     text: `A meta mais perto de ser atingida aparece aqui, com quanto falta.`,
@@ -147,6 +161,14 @@ const STEPS = [
     target: [`novo-gasto-mobile`, `novo-gasto`],
     title: `O botão mais usado`,
     text: `Toque aqui de qualquer tela, digite o valor e pronto: aparece na hora no celular dos dois.`,
+  },
+  // Cartões
+  {
+    route: `/cartoes`,
+    screen: `Cartões`,
+    target: [`cartoes`],
+    title: `Cartão de crédito`,
+    text: `Lance a compra no + Gasto escolhendo o cartão e as parcelas. Cada fatura vira uma conta do mês em que vence, e aqui você vê o limite comprometido.`,
   },
   // Metas
   {
