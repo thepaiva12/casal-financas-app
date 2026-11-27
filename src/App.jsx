@@ -24,7 +24,7 @@ import {
 } from "react-router";
 import { QuickSearch } from "./components/BuscaRapida";
 import { ConnectionBanner, DemoBanner } from "./components/StatusConexao";
-import { MonthPicker } from "./components/ui";
+import { Assinatura, MonthPicker } from "./components/ui";
 import { NoticesBell } from "./features/avisos";
 import { ExpenseForm, ExpensesPage } from "./pages/Gastos";
 import { DashboardPage } from "./pages/Painel";
@@ -250,6 +250,9 @@ export function Layout() {
           <PlusIcon size={18} strokeWidth={3} className="shrink-0" />
           <span className={hideWhenCollapsed}>&nbsp;Gasto</span>
         </button>
+        <Assinatura
+          className={`text-center transition-all duration-300 ${collapsed ? `h-0 opacity-0 overflow-hidden` : `mt-3`}`}
+        />
       </aside>
       <div className="flex flex-col min-w-0">
         <header className="flex items-center justify-between gap-3 px-4 md:px-8 pt-4 md:pt-7 pb-2">

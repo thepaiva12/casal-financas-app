@@ -4,7 +4,7 @@ import {
   Plus as PlusIcon,
 } from "lucide-react";
 import { Link } from "react-router";
-import { MemberTag, Money } from "../components/ui";
+import { Assinatura, MemberTag, Money } from "../components/ui";
 import { openNewExpense } from "../lib/celular";
 import { today } from "../lib/datas";
 import { useMonth } from "../store/mes";
@@ -118,6 +118,7 @@ export function MobileHome() {
       </section>
 
       <DesktopNotice />
+      <Assinatura className="text-center pt-2" />
     </div>
   );
 }

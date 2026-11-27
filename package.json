@@ -33,5 +33,6 @@
     "vitest": "^3.2.7"
   },
   "description": "Finanças do casal: entradas, contas, gastos, metas e limites, em tempo real nos dois celulares (PWA + Firebase).",
-  "license": "AGPL-3.0-or-later"
+  "license": "AGPL-3.0-or-later",
+  "author": "Genesis Tech Labs"
 }

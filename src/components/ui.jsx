@@ -205,3 +205,13 @@ export function DetailRow({ k: item, v: item2 }) {
     </div>
   );
 }
+
+// Assinatura de quem fez o app
+export function Assinatura({ className = `` }) {
+  return (
+    <p className={`text-[11px] text-ink/45 ${className}`}>
+      Desenvolvido por{" "}
+      <span className="font-semibold text-ink/65">Genesis Tech Labs</span>
+    </p>
+  );
+}

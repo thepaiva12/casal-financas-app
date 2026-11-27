@@ -1,5 +1,7 @@
 # Casal Finanças
 
+*Desenvolvido por **Genesis Tech Labs**.*
+
 Um app para o casal organizar as finanças juntos: entradas, contas do mês, gastos do dia a dia, metas e limites. Tudo é atualizado em tempo real nos dois celulares.
 
 Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cada casal hospeda **a própria cópia** no Firebase, no plano gratuito, e os dados ficam só no projeto de vocês.
@@ -171,3 +173,6 @@ Não há servidor próprio nem Cloud Functions.
 
 ## Licença
 [AGPL-3.0](LICENSE). Você pode usar, modificar e hospedar à vontade. Se publicar uma versão modificada para outras pessoas usarem, precisa disponibilizar o código dela também.
+
+---
+Desenvolvido por **Genesis Tech Labs**.

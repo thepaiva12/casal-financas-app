@@ -670,7 +670,7 @@ export function SettingsPage() {
           <SettingsCard
             icon={InfoIcon}
             title="Sobre"
-            subtitle="Casal Finanças · versão 1.0 · código aberto (AGPL-3.0)"
+            subtitle="Casal Finanças · versão 1.0 · código aberto (AGPL-3.0) · desenvolvido por Genesis Tech Labs"
           />
         </div>
         <div className="min-w-0">

@@ -5,6 +5,7 @@ import {
   signOut,
 } from "firebase/auth";
 import { useEffect, useState } from "react";
+import { Assinatura } from "../components/ui";
 import { auth } from "../firebase";
 import {
   acceptInvite,
@@ -16,7 +17,10 @@ import {
 export function CenteredScreen({ children }) {
   return (
     <div className="min-h-dvh flex items-center justify-center p-4">
-      <div className="w-full max-w-md">{children}</div>
+      <div className="w-full max-w-md">
+        {children}
+        <Assinatura className="mt-8 text-center" />
+      </div>
     </div>
   );
 }
