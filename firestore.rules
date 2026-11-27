@@ -1,0 +1,227 @@
+rules_version = '2';
+
+// Sem servidor: estas regras são toda a segurança do app.
+// Ver vault/Arquitetura/Segurança no Firestore.md
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // ---------- Básico ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function hhPath(hid) { return /databases/$(db)/documents/households/$(hid); }
+    function hh(hid) { return get(hhPath(hid)).data; }
+    function isMember(hid) { return signedIn() && me() in hh(hid).memberIds; }
+    function isCents(v) { return v is int && v > 0; }
+    function isMonth(v) { return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'); }
+    function isDayOf(v, month) { return v is string && v.matches('^' + month + '-(0[1-9]|[12][0-9]|3[01])$'); }
+    function memberOrBoth(hid, v) { return v == 'both' || v in hh(hid).memberIds; }
+    // Excluir conta (LGPD): quem usa sozinho pode apagar o lar inteiro
+    function soloOwner(hid) { return isMember(hid) && hh(hid).memberIds.size() == 1; }
+
+    // shares: só membros, inteiros >= 0, soma == total (lar tem no máximo 2 pessoas)
+    function shareOf(shares, k) { return shares.get(k, 0); }
+    function sharesOk(hid, shares, total) {
+      let m = hh(hid).memberIds;
+      return shares is map
+        && shares.keys().hasOnly(m)
+        && shareOf(shares, m[0]) is int && shareOf(shares, m[0]) >= 0
+        && (m.size() == 1 || (shareOf(shares, m[1]) is int && shareOf(shares, m[1]) >= 0))
+        && shareOf(shares, m[0]) + (m.size() > 1 ? shareOf(shares, m[1]) : 0) == total;
+    }
+
+    // ---------- Auditoria + histórico obrigatório ----------
+    function auditCreate(d) {
+      return d.createdBy == me() && d.createdAt == request.time
+        && d.updatedBy == me() && d.updatedAt == request.time
+        && d.rev == 1 && d.deletedAt == null && d.deletedBy == null;
+    }
+    function auditUpdate(d, old) {
+      return d.createdBy == old.createdBy && d.createdAt == old.createdAt
+        && d.updatedBy == me() && d.updatedAt == request.time
+        && d.rev == old.rev + 1
+        // soft delete / restaurar: deletedBy acompanha deletedAt
+        && ((d.deletedAt == null && d.deletedBy == null)
+            || (d.deletedAt == old.deletedAt && d.deletedBy == old.deletedBy)
+            || (d.deletedAt == request.time && d.deletedBy == me()));
+    }
+    function historyWritten(hid, id, rev) {
+      let p = /databases/$(db)/documents/households/$(hid)/history/$(id + '_' + string(rev));
+      return existsAfter(p)
+        && getAfter(p).data.by == me()
+        && getAfter(p).data.at == request.time
+        && getAfter(p).data.entityId == id;
+    }
+
+    // ---------- Validação por coleção ----------
+    function valid(hid, coll, d) {
+      return (coll == 'incomes'
+          && d.uid in hh(hid).memberIds && d.kind in ['salary', 'freelance']
+          && isCents(d.amountCents) && isMonth(d.month) && isDayOf(d.date, d.month)
+          && d.description is string && d.description.size() <= 120)
+        || (coll == 'bills'
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+          && isCents(d.amountCents) && memberOrBoth(hid, d.payer)
+          && d.dueDay is int && d.dueDay >= 1 && d.dueDay <= 31
+          && isMonth(d.startMonth) && d.recurring is bool)
+        || (coll == 'billOccurrences'
+          && isMonth(d.month) && isCents(d.amountCents) && memberOrBoth(hid, d.payer)
+          && sharesOk(hid, d.shares, d.amountCents) && d.status in ['pending', 'paid'])
+        || (coll == 'expenses'
+          && isCents(d.amountCents) && d.spentBy in hh(hid).memberIds
+          && d.kind in ['personal', 'household'] && isMonth(d.month) && isDayOf(d.date, d.month)
+          && sharesOk(hid, d.shares, d.amountCents)
+          && (d.kind == 'household' || d.shares.keys().hasOnly([d.spentBy])))
+        || (coll == 'categories'
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 40)
+        || (coll == 'goals'
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+          && isCents(d.targetCents) && memberOrBoth(hid, d.owner)
+          && d.status in ['active', 'done', 'archived'])
+        || (coll == 'goalMovements'
+          && d.kind in ['deposit', 'spend', 'return'] && isCents(d.amountCents)
+          && isMonth(d.month) && isDayOf(d.date, d.month)
+          && sharesOk(hid, d.shares, d.amountCents))
+        || (coll == 'limits'
+          && isCents(d.amountCents) && d.target is string && d.target.size() > 0 && d.target.size() <= 60);
+      // Limite: saldo da meta (uso <= saldo) não dá para somar nas regras; validado no app.
+    }
+
+    // ---------- Usuários ----------
+    match /users/{uid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'householdId', 'prefs']);
+      // Trava: perfil ligado a um lar nunca volta para "sem lar" (só troca para outro lar ou é excluído)
+      allow update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'householdId', 'prefs'])
+        && (resource.data.get('householdId', null) == null || request.resource.data.get('householdId', null) is string);
+    }
+
+    // ---------- Lar ----------
+    match /households/{hid} {
+      // Ler um lar (ou buscar "os lares em que sou membro" com array-contains): só quem é membro
+      allow read: if signedIn() && me() in resource.data.memberIds;
+
+      allow create: if signedIn()
+        && request.resource.data.memberIds == [me()]
+        && request.resource.data.createdBy == me()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.memberNames.keys().hasOnly([me()]);
+
+      // Membro renomeia o lar, o próprio nome ou escolhe a própria cor
+      allow update: if isMember(hid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'memberNames', 'memberColors'])
+        && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([me()])
+        && request.resource.data.get('memberColors', {}).diff(resource.data.get('memberColors', {})).affectedKeys().hasOnly([me()])
+        && (request.resource.data.get('memberColors', {}).get(me(), 'azul') in ['azul', 'rosa'])
+        // Ou: entrar no lar com convite válido (mesmo batch marca o convite como usado)
+        || (signedIn()
+          && resource.data.memberIds.size() == 1
+          && !(me() in resource.data.memberIds)
+          && request.resource.data.memberIds == resource.data.memberIds.concat([me()])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'memberNames', 'joinedWithInvite'])
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([me()])
+          && inviteUsable(request.resource.data.joinedWithInvite, hid)
+          && getAfter(/databases/$(db)/documents/invites/$(request.resource.data.joinedWithInvite)).data.usedBy == me())
+        // Ou: sair do lar (excluir conta em casal) — só tira a si mesmo; os lançamentos ficam com a outra pessoa
+        || (isMember(hid)
+          && resource.data.memberIds.size() == 2
+          && request.resource.data.memberIds == resource.data.memberIds.removeAll([me()])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'memberNames', 'memberColors'])
+          && !(me() in request.resource.data.memberNames)
+          && !(me() in request.resource.data.get('memberColors', {})));
+
+      allow delete: if signedIn() && resource.data.memberIds == [me()];
+
+      function inviteUsable(code, hid) {
+        let inv = get(/databases/$(db)/documents/invites/$(code)).data;
+        return inv.householdId == hid && inv.usedBy == null && inv.expiresAt > request.time;
+      }
+
+      // Comentários: membro lê e escreve como ele mesmo; só apaga os próprios; não edita
+      match /comments/{cid} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.resource.data.keys().hasOnly(['entityId', 'entityLabel', 'page', 'month', 'text', 'by', 'at'])
+          && request.resource.data.by == me()
+          && request.resource.data.at == request.time
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.page in ['contas', 'gastos', 'entradas', 'metas']
+          && isMonth(request.resource.data.month);
+        allow delete: if isMember(hid) && resource.data.by == me();
+        allow update: if false;
+      }
+
+      // Comprovantes (foto/PDF em base64, até ~900 KB): membro lê, cria e apaga; não edita
+      match /receipts/{rid} {
+        allow read, delete: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.resource.data.keys().hasOnly(['occurrenceId', 'mime', 'dataUrl', 'size', 'createdBy', 'createdAt'])
+          && request.resource.data.createdBy == me()
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.mime in ['image/jpeg', 'image/png', 'application/pdf']
+          && request.resource.data.dataUrl is string
+          && request.resource.data.dataUrl.size() <= 900000
+          && request.resource.data.occurrenceId is string;
+        allow update: if false;
+      }
+
+      // Histórico: somente criação, nunca editar ou apagar
+      match /history/{hidEntry} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.resource.data.by == me()
+          && request.resource.data.at == request.time
+          && request.resource.data.action in ['create', 'update', 'delete', 'restore', 'paid', 'clone', 'import'];
+        allow update: if false;
+        allow delete: if soloOwner(hid);
+      }
+
+      // Itens do lar
+      match /{coll}/{id} {
+        allow read: if isMember(hid)
+          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits'];
+
+        allow create: if isMember(hid)
+          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits']
+          && auditCreate(request.resource.data)
+          && valid(hid, coll, request.resource.data)
+          && historyWritten(hid, id, 1);
+
+        allow update: if isMember(hid)
+          && coll in ['incomes', 'bills', 'billOccurrences', 'expenses', 'categories', 'goals', 'goalMovements', 'limits']
+          && auditUpdate(request.resource.data, resource.data)
+          && valid(hid, coll, request.resource.data)
+          && historyWritten(hid, id, request.resource.data.rev);
+
+        // Apagar de vez: só depois de 30 dias na lixeira
+        allow delete: if (isMember(hid)
+          && resource.data.deletedAt != null
+          && request.time > resource.data.deletedAt + duration.value(30, 'd'))
+          || soloOwner(hid);
+      }
+    }
+
+    // ---------- Convites ----------
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.size() >= 10
+        && isMember(request.resource.data.householdId)
+        && request.resource.data.createdBy == me()
+        && request.resource.data.usedBy == null
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt <= request.time + duration.value(48, 'h');
+      // Usar: só marcar usedBy com o próprio uid, no mesmo batch em que entra no lar
+      allow update: if signedIn()
+        && resource.data.usedBy == null
+        && resource.data.expiresAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy'])
+        && request.resource.data.usedBy == me()
+        && me() in getAfter(/databases/$(db)/documents/households/$(resource.data.householdId)).data.memberIds;
+      allow delete: if false;
+    }
+  }
+}

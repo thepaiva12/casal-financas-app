@@ -1,0 +1,256 @@
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import {
+  collection,
+  doc,
+  getDocFromServer,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  setDoc,
+} from "firebase/firestore";
+import { useEffect, useMemo, useState } from "react";
+import { CenteredScreen, FindHousehold, LoginScreen } from "../auth/telas";
+import { auth, firestoreDb } from "../firebase";
+import {
+  COLLECTIONS,
+  createInvite,
+  createRemoteApi,
+  findHouseholds,
+  friendlyError,
+  fromSnapshot,
+  leaveHousehold,
+  setCurrentHousehold,
+} from "../lib/firestore";
+import { DEFAULT_PREFS } from "./padroes";
+import { StoreContext, useStoreActions } from "./store";
+
+export function FirebaseStore({ children }) {
+  let [t, n] = useState(undefined),
+    [r, i] = useState(null),
+    [a, o] = useState(null),
+    [s, c] = useState({}),
+    [l, u] = useState(null),
+    [d, f] = useState(new Set()),
+    // true quando as cobranças vieram do servidor (não só da cópia local do navegador)
+    [occSynced, setOccSynced] = useState(false);
+  useEffect(() => onAuthStateChanged(auth, (e) => n(e)), []);
+  useEffect(() => {
+    if (!t) return i(null);
+    let e = doc(firestoreDb, `users`, t.uid);
+    getDocFromServer(e)
+      .then((n) => {
+        if (!n.exists())
+          return setDoc(
+            e,
+            {
+              displayName: t.displayName ?? ``,
+              email: t.email ?? ``,
+              photoURL: t.photoURL ?? ``,
+              prefs: DEFAULT_PREFS,
+            },
+            {
+              merge: true,
+            },
+          );
+      })
+      .catch(() => {});
+    return onSnapshot(
+      e,
+      (e) => {
+        let t = e.data();
+        if (t) {
+          i({
+            householdId: t.householdId ?? null,
+            prefs: {
+              ...DEFAULT_PREFS,
+              ...t.prefs,
+            },
+          });
+        }
+      },
+      (e) => u(friendlyError(e)),
+    );
+  }, [t]);
+  let p = r?.householdId ?? null;
+  useEffect(() => {
+    if (!t || !p) return o(null);
+    let e = firestoreDb,
+      n = [
+        onSnapshot(
+          doc(e, `households`, p),
+          (e) => o(e.exists() ? fromSnapshot(e) : null),
+          (e) => u(friendlyError(e)),
+        ),
+        ...COLLECTIONS.map((t) =>
+          onSnapshot(
+            collection(e, `households`, p, t),
+            {
+              includeMetadataChanges: true,
+            },
+            (e) => {
+              c((n) => ({
+                ...n,
+                [t]: e.docs.map((e) => fromSnapshot(e)),
+              }));
+              if (t === `billOccurrences`) setOccSynced(!e.metadata.fromCache);
+              f((n) => {
+                if (e.metadata.hasPendingWrites === n.has(t)) return n;
+                let r = new Set(n);
+                if (e.metadata.hasPendingWrites) {
+                  r.add(t);
+                } else {
+                  r.delete(t);
+                }
+                return r;
+              });
+            },
+            (e) => u(friendlyError(e)),
+          ),
+        ),
+        onSnapshot(
+          query(
+            collection(e, `households`, p, `history`),
+            orderBy(`at`, `desc`),
+            limit(300),
+          ),
+          (e) =>
+            c((t) => ({
+              ...t,
+              history: e.docs.map((e) => fromSnapshot(e)),
+            })),
+          (e) => u(friendlyError(e)),
+        ),
+        onSnapshot(
+          query(
+            collection(e, `households`, p, `comments`),
+            orderBy(`at`, `desc`),
+            limit(500),
+          ),
+          (e) =>
+            c((t) => ({
+              ...t,
+              comments: e.docs.map((e) => fromSnapshot(e)),
+            })),
+          (e) => u(friendlyError(e)),
+        ),
+      ];
+    return () => n.forEach((e) => e());
+  }, [t, p]);
+  let m = useMemo(
+      () =>
+        t === undefined
+          ? {
+              kind: `loading`,
+            }
+          : t === null
+            ? {
+                kind: `signed-out`,
+              }
+            : r
+              ? r.householdId
+                ? a
+                  ? {
+                      kind: `ready`,
+                      user: t,
+                      household: a,
+                    }
+                  : {
+                      kind: `loading`,
+                    }
+                : {
+                    kind: `no-household`,
+                    user: t,
+                  }
+              : {
+                  kind: `loading`,
+                },
+      [t, r, a],
+    ),
+    h = COLLECTIONS.every((e) => s[e]) && s.history && s.comments;
+  if (m.kind === `loading` || (m.kind === `ready` && !h))
+    return <CenteredScreen>Carregando…</CenteredScreen>;
+  if (m.kind === `signed-out`) return <LoginScreen />;
+  if (m.kind === `no-household`) return <FindHousehold user={m.user} />;
+  let g = {
+    household: m.household,
+    me: m.user.uid,
+    prefs: r.prefs,
+    history: s.history,
+    comments: s.comments,
+    ...s,
+  };
+  return (
+    <SyncStatus
+      state={g}
+      user={m.user}
+      syncError={l}
+      pending={d.size > 0}
+      serverSynced={occSynced}
+      onError={(e) => u(friendlyError(e))}
+      clearError={() => u(null)}
+    >
+      {children}
+    </SyncStatus>
+  );
+}
+
+export function SyncStatus({
+  state,
+  user,
+  syncError,
+  pending,
+  serverSynced,
+  onError,
+  clearError,
+  children,
+}) {
+  let s = state.household.id,
+    c = useStoreActions(
+      state,
+      useMemo(
+        () =>
+          createRemoteApi(s, user.uid, (e, what, silent) => {
+            // automáticas recusadas ficam só no nível "debug" do console
+            (silent ? console.debug : console.error)(
+              `[Firestore] recusou: ${what ?? `?`}`,
+              e.code ?? ``,
+              e,
+            );
+            // gravações automáticas (feitas sem a pessoa pedir) não mostram a faixa vermelha
+            if (!silent) onError(e);
+          }),
+        [s, user.uid],
+      ),
+      useMemo(
+        () => ({
+          mode: `live`,
+          photoURL: user.photoURL ?? null,
+          signOut: () => void signOut(auth),
+          createInvite: () => createInvite(s, user.uid),
+          deleteAccount: () => leaveHousehold(user, state.household),
+          listHouseholds: () => findHouseholds(user.uid),
+          switchHousehold: (e) => setCurrentHousehold(user.uid, e),
+          syncError: syncError,
+          serverSynced: serverSynced,
+          pending: pending,
+        }),
+        [s, user, syncError, pending, serverSynced, state.household],
+      ),
+    );
+  return (
+    <StoreContext.Provider value={c}>
+      {syncError && (
+        <button
+          className="danger w-full p-2 text-sm font-bold text-left"
+          onClick={clearError}
+        >
+          {`! `}
+          {syncError}
+          {` (toque para fechar)`}
+        </button>
+      )}
+      {children}
+    </StoreContext.Provider>
+  );
+}

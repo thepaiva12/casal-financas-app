@@ -1,0 +1,273 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* ------------------------------------------------------------------
+   Casal Finanças · visual "vidro" em branco e azul-escuro
+   Tudo parte destes tokens: troque aqui para mudar o app inteiro.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+}
+/* "inline" faz as classes (text-ink, border-line...) seguirem o tema ativo */
+@theme inline {
+  --color-ink: var(--navy);
+  --color-line: var(--line);
+}
+
+:root {
+  /* cores base */
+  --navy: #0b1f4b; /* cor do texto e dos botões */
+  --navy-2: #1e3a8a; /* tom médio */
+  --sky: #dbe7ff; /* tom bem claro */
+  --glow: #93b2ff; /* brilho do fundo e do logo */
+  --bg-1: rgb(147 178 255 / 0.55);
+  --bg-2: rgb(30 58 138 / 0.28);
+  --bg-3: rgb(186 210 255 / 0.7);
+  --bg-top: #f6f9ff;
+  --bg-bottom: #e9f0fb;
+  --ink: var(--navy);
+  --muted: color-mix(in srgb, var(--navy) 55%, transparent);
+  --line: color-mix(in srgb, var(--navy) 10%, transparent);
+
+  /* vidro */
+  --paper: rgb(255 255 255 / 0.62);
+  --paper-solid: #ffffff;
+  --glass-border: rgb(255 255 255 / 0.75);
+  --blur: blur(22px) saturate(1.5);
+  --shadow: 0 10px 40px -12px color-mix(in srgb, var(--navy) 18%, transparent), 0 1px 2px color-mix(in srgb, var(--navy) 4%, transparent);
+  --shadow-sm: 0 4px 16px -6px color-mix(in srgb, var(--navy) 16%, transparent);
+  --radius: 22px;
+  --radius-sm: 14px;
+
+  /* papéis (mantidos do original para o código continuar igual) */
+  --a-bg: var(--navy);
+  --a-fg: #fff;
+  --b-bg: var(--sky);
+  --b-fg: var(--navy);
+  --accent-bg: var(--navy);
+  --accent-fg: #fff;
+  --danger-bg: #fde7ea;
+  --danger-fg: #b42335;
+  --ok-bg: #e2f5ec;
+  --ok-fg: #11663f;
+  --fill: linear-gradient(90deg, var(--navy-2), var(--navy));
+  --border-w: 1px;
+  --border-w-strong: 1px;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #b9cdf6 4px 8px);
+
+  color-scheme: light;
+}
+
+/* ---------- Tema Rosa (mesmo vidro, outra cor) ---------- */
+:root[data-theme="rosa"] {
+  --navy: #5c1435;
+  --navy-2: #e0457b;
+  --sky: #ffe1ec;
+  --glow: #ffa8c8;
+  --bg-1: rgb(255 168 200 / 0.55);
+  --bg-2: rgb(224 69 123 / 0.25);
+  --bg-3: rgb(255 214 229 / 0.75);
+  --bg-top: #fff7fa;
+  --bg-bottom: #fdeef4;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #f8c3d7 4px 8px);
+}
+
+html {
+  background: var(--bg-bottom);
+}
+body {
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, var(--bg-1), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 10%, var(--bg-2), transparent 60%),
+    radial-gradient(44rem 30rem at 40% 110%, var(--bg-3), transparent 60%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy-2);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .glass {
+    background: var(--paper);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border);
+  }
+  .box {
+    background: var(--paper);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .box-strong {
+    background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .danger {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+  }
+  .selected {
+    background: var(--accent-bg);
+    color: var(--accent-fg);
+    box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--navy) 60%, transparent);
+  }
+  .label {
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0.6rem 1.15rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: transform 120ms, box-shadow 120ms, background 120ms;
+  }
+  .btn:hover {
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-ink,
+  .btn-ink:hover {
+    background: linear-gradient(135deg, var(--navy-2), var(--navy));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--navy) 70%, transparent);
+  }
+  .btn-sm {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.75rem;
+  }
+  .tag {
+    display: inline-block;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    padding: 0 0.55rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+  .tag-a {
+    background: var(--a-bg);
+    color: var(--a-fg);
+    border-color: transparent;
+  }
+  .tag-b {
+    background: var(--b-bg);
+    color: var(--b-fg);
+    border-color: transparent;
+  }
+  .tag-ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border-color: transparent;
+  }
+  .tag-danger {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+    border-color: transparent;
+  }
+  .tag-selected {
+    background: var(--accent-bg);
+    color: var(--accent-fg);
+  }
+  .tag-both {
+    background: var(--hatch);
+    color: var(--navy);
+    border-color: transparent;
+  }
+  .tag-both > span {
+    background: rgb(255 255 255 / 0.85);
+    border-radius: 999px;
+    padding: 0 4px;
+  }
+  .tag-dashed {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--navy) 35%, transparent);
+  }
+  .fill-a {
+    background: var(--a-bg);
+    border-radius: 8px 8px 0 0;
+  }
+  .fill-b {
+    background: var(--b-bg);
+    border-radius: 8px 8px 0 0;
+  }
+  .field {
+    width: 100%;
+    background: rgb(255 255 255 / 0.75);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.6rem 0.8rem;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--navy-2);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--navy-2) 15%, transparent);
+  }
+  .bar {
+    height: 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--navy) 8%, transparent);
+    overflow: hidden;
+  }
+  .bar > div {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--fill);
+  }
+  .bar-over > div {
+    background: linear-gradient(90deg, #e2566b, var(--danger-fg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  .btn:active {
+    transform: none;
+  }
+}
+
+/* selo do reCAPTCHA (App Check): aviso fica em texto na tela de login */
+.grecaptcha-badge { visibility: hidden; }

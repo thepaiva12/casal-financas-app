@@ -1,0 +1,9 @@
+node_modules
+dist
+.firebase
+*.local
+graphify-out
+.env
+.firebaserc
+.env.*
+!.env.example
