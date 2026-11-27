@@ -10,7 +10,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
-import { CenteredScreen, FindHousehold, LoginScreen } from "../auth/telas";
+import { FindHousehold, LoadingScreen, LoginScreen } from "../auth/telas";
 import { auth, firestoreDb, sairDaConta } from "../firebase";
 import {
   COLLECTIONS,
@@ -33,7 +33,11 @@ export function FirebaseStore({ children }) {
     [l, u] = useState(null),
     [d, f] = useState(new Set()),
     // true quando as cobranças vieram do servidor (não só da cópia local do navegador)
-    [occSynced, setOccSynced] = useState(false);
+    [occSynced, setOccSynced] = useState(false),
+    // coleções que já vieram do servidor (para a tela de carregando esperar a sincronização)
+    [fromServer, setFromServer] = useState(new Set()),
+    // depois de um tempo (ou sem internet) mostra o que tiver no aparelho
+    [cansou, setCansou] = useState(false);
   useEffect(() => onAuthStateChanged(auth, (e) => n(e)), []);
   useEffect(() => {
     if (!t) return i(null);
@@ -83,11 +87,27 @@ export function FirebaseStore({ children }) {
   let p = r?.householdId ?? null;
   useEffect(() => {
     if (!t || !p) return o(null);
+    setFromServer(new Set());
+    setCansou(!navigator.onLine);
+    let timer = setTimeout(() => setCansou(true), 10000);
+    const marcar = (nome, snap) => {
+      if (snap.metadata.fromCache) return;
+      setFromServer((antes) => {
+        if (antes.has(nome)) return antes;
+        let novo = new Set(antes);
+        novo.add(nome);
+        return novo;
+      });
+    };
     let e = firestoreDb,
       n = [
         onSnapshot(
           doc(e, `households`, p),
-          (e) => o(e.exists() ? fromSnapshot(e) : null),
+          { includeMetadataChanges: true },
+          (e) => {
+            o(e.exists() ? fromSnapshot(e) : null);
+            marcar(`household`, e);
+          },
           (e) => u(friendlyError(e)),
         ),
         ...COLLECTIONS.map((t) =>
@@ -102,6 +122,7 @@ export function FirebaseStore({ children }) {
                 [t]: e.docs.map((e) => fromSnapshot(e)),
               }));
               if (t === `billOccurrences`) setOccSynced(!e.metadata.fromCache);
+              marcar(t, e);
               f((n) => {
                 if (e.metadata.hasPendingWrites === n.has(t)) return n;
                 let r = new Set(n);
@@ -122,11 +143,14 @@ export function FirebaseStore({ children }) {
             orderBy(`at`, `desc`),
             limit(300),
           ),
-          (e) =>
+          { includeMetadataChanges: true },
+          (e) => {
             c((t) => ({
               ...t,
               history: e.docs.map((e) => fromSnapshot(e)),
-            })),
+            }));
+            marcar(`history`, e);
+          },
           (e) => u(friendlyError(e)),
         ),
         onSnapshot(
@@ -135,15 +159,21 @@ export function FirebaseStore({ children }) {
             orderBy(`at`, `desc`),
             limit(500),
           ),
-          (e) =>
+          { includeMetadataChanges: true },
+          (e) => {
             c((t) => ({
               ...t,
               comments: e.docs.map((e) => fromSnapshot(e)),
-            })),
+            }));
+            marcar(`comments`, e);
+          },
           (e) => u(friendlyError(e)),
         ),
       ];
-    return () => n.forEach((e) => e());
+    return () => {
+      clearTimeout(timer);
+      n.forEach((e) => e());
+    };
   }, [t, p]);
   let m = useMemo(
       () =>
@@ -176,8 +206,11 @@ export function FirebaseStore({ children }) {
       [t, r, a],
     ),
     h = COLLECTIONS.every((e) => s[e]) && s.history && s.comments;
-  if (m.kind === `loading` || (m.kind === `ready` && !h))
-    return <CenteredScreen>Carregando…</CenteredScreen>;
+  const total = COLLECTIONS.length + 3,
+    sincronizado = fromServer.size >= total;
+  if (m.kind === `loading`) return <LoadingScreen />;
+  if (m.kind === `ready` && (!h || (!sincronizado && !cansou)))
+    return <LoadingScreen feitos={fromServer.size} total={total} />;
   if (m.kind === `signed-out`) return <LoginScreen />;
   if (m.kind === `no-household`) return <FindHousehold user={m.user} />;
   let g = {

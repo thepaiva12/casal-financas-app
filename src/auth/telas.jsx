@@ -4,6 +4,7 @@ import {
   signInWithRedirect,
 } from "firebase/auth";
 import { useEffect, useState } from "react";
+import { Loader2 as LoaderIcon } from "lucide-react";
 import { Assinatura } from "../components/ui";
 import { auth, sairDaConta } from "../firebase";
 import {
@@ -23,6 +24,37 @@ export function CenteredScreen({ children }) {
     </div>
   );
 }
+// Tela enquanto os dados do lar sincronizam com o servidor
+export function LoadingScreen({ feitos = 0, total = 0 }) {
+  const pct = total ? Math.round((feitos / total) * 100) : 0;
+  return (
+    <CenteredScreen>
+      <div className="box-strong p-6 text-center" role="status" aria-live="polite">
+        <p className="text-2xl font-extrabold">Casal Finanças</p>
+        <LoaderIcon
+          size={36}
+          strokeWidth={2.5}
+          className="animate-spin mx-auto my-5 text-[var(--navy-2)]"
+        />
+        <p className="font-semibold">
+          {total ? `Sincronizando seus dados…` : `Carregando…`}
+        </p>
+        {total > 0 && (
+          <>
+            <div className="h-2 rounded-full bg-[var(--sky)] overflow-hidden mt-4">
+              <div
+                className="h-full rounded-full bg-[var(--navy-2)] transition-all duration-300"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="text-xs text-ink/60 mt-2 num">{pct}%</p>
+          </>
+        )}
+      </div>
+    </CenteredScreen>
+  );
+}
+
 export function LoginScreen() {
   let [selectedItem, selectedItem2] = useState(null);
   async function value() {
