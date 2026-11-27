@@ -1,4 +1,8 @@
-import { Copy as CopyIcon, Plus as PlusIcon } from "lucide-react";
+import {
+  ChevronRight as ChevronRightIcon,
+  Copy as CopyIcon,
+  Plus as PlusIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { ItemDetails } from "../components/DetalhesItem";
 import {
@@ -83,15 +87,25 @@ export function IncomesPage() {
                 <button
                   key={item2.id}
                   onClick={() => selectedItem6(item2.id)}
-                  className="w-full flex justify-between p-2 border-b border-line text-sm text-left hover:bg-white/60"
+                  className="group w-full flex justify-between items-center p-2 border-b border-line text-sm text-left hover:bg-white/70 cursor-pointer"
+                  title="Ver detalhes"
                 >
                   <span>
                     <span className="tag mr-1">
                       {item2.kind === `salary` ? `Salário` : `Freela`}
                     </span>
-                    {item2.description}
+                    <span className="font-semibold text-[var(--navy-2)] underline decoration-dotted decoration-1 underline-offset-4 group-hover:decoration-solid">
+                      {item2.description}
+                    </span>
                   </span>
-                  <Money cents={item2.amountCents} />
+                  <span className="flex items-center gap-1 shrink-0">
+                    <Money cents={item2.amountCents} />
+                    <ChevronRightIcon
+                      size={15}
+                      strokeWidth={2.5}
+                      className="opacity-40 transition-transform group-hover:opacity-100 group-hover:translate-x-0.5"
+                    />
+                  </span>
                 </button>
               ))}
             <div className="flex justify-between p-3 font-bold">

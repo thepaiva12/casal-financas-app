@@ -1,4 +1,8 @@
-import { Plus as PlusIcon, Upload as UploadIcon } from "lucide-react";
+import {
+  ChevronRight as ChevronRightIcon,
+  Plus as PlusIcon,
+  Upload as UploadIcon,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { ItemDetails } from "../components/DetalhesItem";
 import { LeftoverForecast } from "../components/Previsao";
@@ -436,10 +440,13 @@ export function ExpensesPage() {
               <button
                 key={item3.id}
                 onClick={() => selectedItem4(item3.id)}
-                className="w-full flex justify-between items-center gap-2 p-2 border-b border-line last:border-b-0 text-sm text-left hover:bg-white/60"
+                className="group w-full flex justify-between items-center gap-2 p-2 border-b border-line last:border-b-0 text-sm text-left hover:bg-white/70 cursor-pointer"
+                title="Ver detalhes"
               >
                 <span className="flex flex-wrap items-center gap-1">
-                  <b>{item3.description}</b>
+                  <b className="text-[var(--navy-2)] underline decoration-dotted decoration-1 underline-offset-4 group-hover:decoration-solid">
+                    {item3.description}
+                  </b>
                   <span
                     className={`tag ${item3.kind === `household` ? `tag-both` : ``}`}
                   >
@@ -454,7 +461,14 @@ export function ExpensesPage() {
                     <span className="tag tag-dashed">Pago pela meta</span>
                   )}
                 </span>
-                <Money cents={item3.amountCents} />
+                <span className="flex items-center gap-1 shrink-0">
+                  <Money cents={item3.amountCents} />
+                  <ChevronRightIcon
+                    size={15}
+                    strokeWidth={2.5}
+                    className="opacity-40 transition-transform group-hover:opacity-100 group-hover:translate-x-0.5"
+                  />
+                </span>
               </button>
             ))}
           </div>

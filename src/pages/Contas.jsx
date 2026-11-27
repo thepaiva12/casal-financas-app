@@ -1,4 +1,5 @@
 import {
+  ChevronRight as ChevronRightIcon,
   Bell as BellIcon,
   CalendarPlus as CalendarPlusIcon,
   Check as CheckIcon,
@@ -46,6 +47,36 @@ import { SplitError, computeShares } from "../lib/divisao";
 import { buildIcs, googleCalendarLink } from "../lib/lembrete";
 import { useMonth } from "../store/mes";
 import { useMemberName, useMonthData, useStore } from "../store/store";
+// Clicar em qualquer parte da linha abre os detalhes, menos nos botões dela
+const abreSeNaoForBotao = (abrir) => (event) => {
+  if (!event.target.closest(`button,a,input,select,label`)) abrir();
+};
+// Nome da conta com cara de link: cor de destaque, sublinhado e seta
+function NomeClicavel({ occ, onOpen, className = `` }) {
+  return (
+    <button
+      className={`group inline-flex items-center gap-1 text-left font-semibold text-[var(--navy-2)] hover:text-ink min-w-0 ${className}`}
+      onClick={onOpen}
+      title="Ver detalhes"
+    >
+      <span className="truncate pb-1 -mb-1 underline decoration-dotted decoration-1 underline-offset-4 group-hover:decoration-solid">
+        {occ.name}
+      </span>
+      {occ.receiptId && (
+        <PaperclipIcon
+          size={12}
+          className="shrink-0"
+          aria-label="tem comprovante"
+        />
+      )}
+      <ChevronRightIcon
+        size={15}
+        strokeWidth={2.5}
+        className="shrink-0 opacity-50 transition-transform group-hover:opacity-100 group-hover:translate-x-0.5"
+      />
+    </button>
+  );
+}
 export function isRepeatingBill(item, occurrence) {
   let item2 = item.state.bills.find((item3) => item3.id === occurrence.billId);
   return !!item2 && (item2.recurring || !!item2.installments);
@@ -1217,22 +1248,17 @@ export function BillsPage() {
         {/* celular: cartões */}
         <ul className="lg:hidden divide-y divide-line">
           {visible.map((occ) => (
-            <li key={occ.id} className="py-3">
+            <li
+              key={occ.id}
+              className="py-3 cursor-pointer"
+              onClick={abreSeNaoForBotao(() => setDetailsId(occ.id))}
+            >
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between gap-2">
-                  <button
-                    className="font-semibold text-left truncate"
-                    onClick={() => setDetailsId(occ.id)}
-                  >
-                    {occ.name}
-                    {occ.receiptId && (
-                      <PaperclipIcon
-                        size={12}
-                        className="inline ml-1"
-                        aria-label="tem comprovante"
-                      />
-                    )}
-                  </button>
+                  <NomeClicavel
+                    occ={occ}
+                    onOpen={() => setDetailsId(occ.id)}
+                  />
                   <Money cents={occ.amountCents} className="text-sm" />
                 </div>
                 <p className="text-xs text-ink/55 mt-0.5">
@@ -1274,24 +1300,14 @@ export function BillsPage() {
               {visible.map((occ) => (
                 <tr
                   key={occ.id}
-                  className="border-b border-line last:border-b-0 hover:bg-white/50 transition-colors"
+                  className="border-b border-line last:border-b-0 hover:bg-white/70 transition-colors cursor-pointer"
+                  onClick={abreSeNaoForBotao(() => setDetailsId(occ.id))}
                 >
-                  <td className="py-2 px-2">
-                    <button
-                      className="flex items-center gap-3 text-left font-semibold"
-                      onClick={() => setDetailsId(occ.id)}
-                    >
-                      <span className="hover:underline underline-offset-2">
-                        {occ.name}
-                        {occ.receiptId && (
-                          <PaperclipIcon
-                            size={12}
-                            className="inline ml-1"
-                            aria-label="tem comprovante"
-                          />
-                        )}
-                      </span>
-                    </button>
+                  <td className="py-2 px-2 max-w-[16rem]">
+                    <NomeClicavel
+                      occ={occ}
+                      onOpen={() => setDetailsId(occ.id)}
+                    />
                   </td>
                   <td className="py-2 px-2 hidden xl:table-cell">
                     <span className="tag">{categoryName(occ.categoryId)}</span>
