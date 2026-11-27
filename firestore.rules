@@ -65,7 +65,9 @@ service cloud.firestore {
           && d.dueDay is int && d.dueDay >= 1 && d.dueDay <= 31
           && isMonth(d.startMonth) && d.recurring is bool)
         || (coll == 'billOccurrences'
-          && isMonth(d.month) && isCents(d.amountCents) && memberOrBoth(hid, d.payer)
+          && isMonth(d.month) && isDayOf(d.dueDate, d.month)
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+          && isCents(d.amountCents) && memberOrBoth(hid, d.payer)
           && sharesOk(hid, d.shares, d.amountCents) && d.status in ['pending', 'paid'])
         || (coll == 'expenses'
           && isCents(d.amountCents) && d.spentBy in hh(hid).memberIds
@@ -145,13 +147,25 @@ service cloud.firestore {
           && request.resource.data.memberIds == resource.data.memberIds.removeAll([me()])
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'memberNames', 'memberColors'])
           && !(me() in request.resource.data.memberNames)
-          && !(me() in request.resource.data.get('memberColors', {})));
+          && !(me() in request.resource.data.get('memberColors', {})))
+        // Ou: fechar o lar (excluir conta sozinho). O documento fica como "lápide" vazia
+        // para o id nunca ser recriado por outra conta e ler o que sobrou.
+        || (isMember(hid)
+          && resource.data.memberIds.size() == 1
+          && request.resource.data.memberIds == []
+          && request.resource.data.memberNames == {}
+          && request.resource.data.get('memberColors', {}) == {}
+          && request.resource.data.closedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'memberNames', 'memberColors', 'closedAt']));
 
-      allow delete: if signedIn() && resource.data.memberIds == [me()];
+      // Nunca apagar o documento do lar (ver "fechar o lar" acima)
+      allow delete: if false;
 
       function inviteUsable(code, hid) {
         let inv = get(/databases/$(db)/documents/invites/$(code)).data;
-        return inv.householdId == hid && inv.usedBy == null && inv.expiresAt > request.time;
+        // Quem criou o convite ainda precisa estar no lar
+        return inv.householdId == hid && inv.usedBy == null && inv.expiresAt > request.time
+          && inv.createdBy in resource.data.memberIds;
       }
 
       // Comentários: membro lê e escreve como ele mesmo; só apaga os próprios; não edita
@@ -224,7 +238,9 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn()
         && code.size() >= 10
+        && request.resource.data.keys().hasOnly(['householdId', 'createdBy', 'usedBy', 'expiresAt', 'createdAt'])
         && isMember(request.resource.data.householdId)
+        && hh(request.resource.data.householdId).memberIds.size() == 1
         && request.resource.data.createdBy == me()
         && request.resource.data.usedBy == null
         && request.resource.data.expiresAt is timestamp
@@ -236,7 +252,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy'])
         && request.resource.data.usedBy == me()
         && me() in getAfter(/databases/$(db)/documents/households/$(resource.data.householdId)).data.memberIds;
-      allow delete: if false;
+      // Membro do lar pode cancelar convite do próprio lar
+      allow delete: if signedIn() && isMember(resource.data.householdId);
     }
   }
 }

@@ -1,6 +1,9 @@
 import { addDays } from "./datas";
 
-export const compactDate = (e) => e.replace(/-/g, ``);
+const isDay = (e) => typeof e === `string` && /^\d{4}-\d{2}-\d{2}$/.test(e);
+
+// Só aceita AAAA-MM-DD, para nada além da data entrar no calendário
+export const compactDate = (e) => (isDay(e) ? e.replace(/-/g, ``) : ``);
 
 export function recurrenceRule(e) {
   if (e.repeat === null) return null;
@@ -26,11 +29,11 @@ export function googleCalendarLink(e) {
 }
 
 export const escapeIcs = (e) =>
-  e
+  String(e ?? ``)
     .replace(/\\/g, `\\\\`)
     .replace(/;/g, `\\;`)
     .replace(/,/g, `\\,`)
-    .replace(/\n/g, `\\n`);
+    .replace(/\r\n|\r|\n/g, `\\n`);
 
 export function buildIcs(e, t) {
   return [

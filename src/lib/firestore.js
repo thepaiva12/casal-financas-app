@@ -304,7 +304,13 @@ export async function leaveHousehold(e, t) {
       e.slice(t, t + 400).forEach((e) => r.delete(e));
       await r.commit();
     }
-    await deleteDoc(r);
+    // Lápide: o id do lar nunca fica livre para outra conta recriar
+    await updateDoc(r, {
+      memberIds: [],
+      memberNames: {},
+      memberColors: {},
+      closedAt: serverTimestamp(),
+    });
   } else
     await updateDoc(r, {
       memberIds: arrayRemove(e.uid),

@@ -1,4 +1,5 @@
 import { signOut } from "firebase/auth";
+import { csvCell } from "../lib/csv";
 import {
   Car as CarIcon,
   Calendar as CalendarIcon,
@@ -270,7 +271,6 @@ export function downloadFile(item, item2, item3) {
   value2.click();
   setTimeout(() => URL.revokeObjectURL(value), 1e3);
 }
-export const csvCell = (item) => `"${String(item ?? ``).replace(/"/g, `""`)}"`;
 export function ExportData() {
   let { state, extras } = useStore(),
     value = useMemberName(),
