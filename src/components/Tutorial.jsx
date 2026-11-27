@@ -209,7 +209,7 @@ const STEPS = [
     screen: `Configurações`,
     target: [`config-cor`],
     title: `Sua cor`,
-    text: `Azul ou rosa: muda o app inteiro para você e pinta a sua etiqueta para os dois.`,
+    text: `Azul, rosa, preto ou lilás: muda o app inteiro para você e pinta a sua etiqueta para os dois.`,
   },
   {
     route: `/configuracoes`,

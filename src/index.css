@@ -73,6 +73,34 @@
   --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #f8c3d7 4px 8px);
 }
 
+/* ---------- Tema Preto ---------- */
+:root[data-theme="preto"] {
+  --navy: #111214;
+  --navy-2: #3f3f46;
+  --sky: #ececef;
+  --glow: #b9b9c2;
+  --bg-1: rgb(185 185 194 / 0.5);
+  --bg-2: rgb(17 18 20 / 0.16);
+  --bg-3: rgb(228 228 233 / 0.75);
+  --bg-top: #fafafa;
+  --bg-bottom: #f0f0f2;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #d4d4d8 4px 8px);
+}
+
+/* ---------- Tema Lilás ---------- */
+:root[data-theme="lilas"] {
+  --navy: #3b1d5e;
+  --navy-2: #8e6ccf;
+  --sky: #efe7ff;
+  --glow: #c7b2f5;
+  --bg-1: rgb(199 178 245 / 0.55);
+  --bg-2: rgb(142 108 207 / 0.25);
+  --bg-3: rgb(233 222 255 / 0.75);
+  --bg-top: #fbf8ff;
+  --bg-bottom: #f3edfd;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #dccbfa 4px 8px);
+}
+
 html {
   background: var(--bg-bottom);
 }

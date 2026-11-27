@@ -29,7 +29,7 @@ Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cad
 - **Metas:** guardar dinheiro, usar na compra e acompanhar o prazo.
 - **Histórico e lixeira:** quem fez cada alteração e quando. O que for apagado pode ser restaurado por 30 dias.
 - **Visual:**
-  - tema Azul ou Rosa, que cada pessoa escolhe para si;
+  - tema Azul, Rosa, Preto ou Lilás, que cada pessoa escolhe para si;
   - layout para celular e computador;
   - modo demonstração com tutorial guiado.
 

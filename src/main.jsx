@@ -1,14 +1,17 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { THEME_KEYS } from "./lib/cores";
 import { enableDemoFromUrl } from "./lib/demo";
 
 import "./index.css";
 enableDemoFromUrl();
 
 try {
-  document.documentElement.dataset.theme =
-    localStorage.getItem(`casal-financas-theme`) === `rosa` ? `rosa` : `azul`;
+  const salvo = localStorage.getItem(`casal-financas-theme`);
+  document.documentElement.dataset.theme = THEME_KEYS.includes(salvo)
+    ? salvo
+    : `azul`;
 } catch {}
 
 // Quando sai versão nova do app, recarrega uma vez para usá-la na hora
