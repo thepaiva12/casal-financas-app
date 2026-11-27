@@ -21,6 +21,7 @@ import {
 } from "../components/ui";
 import { LimitsSummary, groupKey, spentByCategory } from "../features/limites";
 import { ReserveCard, RuleCard } from "../features/saude";
+import { CardsSummary } from "../features/cartoesResumo";
 import { GROUP_LABELS, GROUP_ORDER } from "../lib/categorias";
 import { formatMoney } from "../lib/dinheiro";
 import {
@@ -641,6 +642,8 @@ export function DashboardPage() {
               />
             </div>
           </Panel>
+
+          <CardsSummary />
 
           <ReserveCard />
 

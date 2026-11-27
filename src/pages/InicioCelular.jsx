@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { Assinatura, MemberTag, Money } from "../components/ui";
+import { CardsSummary } from "../features/cartoesResumo";
 import { openNewExpense } from "../lib/celular";
 import { today } from "../lib/datas";
 import { useMonth } from "../store/mes";
@@ -95,6 +96,8 @@ export function MobileHome() {
           Ver e pagar contas <ChevronRightIcon size={16} />
         </Link>
       </section>
+
+      <CardsSummary compact />
 
       <section data-tour="mobile-entradas" className="box p-4">
         <div className="flex items-baseline justify-between mb-2">
