@@ -1,9 +1,12 @@
 import { initializeApp } from "firebase/app";
 import { ReCaptchaEnterpriseProvider, initializeAppCheck } from "firebase/app-check";
-import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth, signOut } from "firebase/auth";
 import {
+  clearIndexedDbPersistence,
   connectFirestoreEmulator,
   initializeFirestore,
+  terminate,
+  waitForPendingWrites,
   persistentLocalCache,
   persistentMultipleTabManager,
 } from "firebase/firestore";
@@ -62,4 +65,29 @@ export const firestoreDb = firebaseApp
 if (firebaseApp && import.meta.env.VITE_USE_EMULATORS === `true`) {
   connectAuthEmulator(auth, `http://127.0.0.1:9099`, { disableWarnings: true });
   connectFirestoreEmulator(firestoreDb, `127.0.0.1`, 8080);
+}
+
+// Apaga a cópia local do Firestore (IndexedDB) e recarrega o app.
+// Usado ao sair e depois de excluir a conta, para os dados não ficarem no aparelho.
+export async function limparDadosLocais() {
+  if (firestoreDb) {
+    // Espera (no máximo 3 s) gravações pendentes chegarem ao servidor
+    await Promise.race([
+      waitForPendingWrites(firestoreDb).catch(() => {}),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
+    try {
+      await terminate(firestoreDb);
+      await clearIndexedDbPersistence(firestoreDb);
+    } catch (e) {
+      // Outra aba do app aberta impede limpar agora; o Firestore limpa ao trocar de conta
+      console.warn(`não deu para limpar o cache local`, e);
+    }
+  }
+  location.replace(`/`);
+}
+
+export async function sairDaConta() {
+  if (auth) await signOut(auth).catch(() => {});
+  await limparDadosLocais();
 }

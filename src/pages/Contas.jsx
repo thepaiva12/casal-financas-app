@@ -35,7 +35,7 @@ import { CopyMonthDialog } from "../features/copiarMes";
 import { LimitWarning } from "../features/limites";
 import { incomeByMember, personBreakdown } from "../lib/calculos";
 import { GROUP_LABELS, GROUP_ORDER } from "../lib/categorias";
-import { useReceiptPicker } from "../lib/comprovante";
+import { receiptSafe, useReceiptPicker } from "../lib/comprovante";
 import {
   addMonths,
   clampDay,
@@ -913,6 +913,7 @@ export function BillReceipt({ occ }) {
           {selectedItem ? (
             <>
               <ReceiptPreview r={selectedItem} />
+              {receiptSafe(selectedItem) && (
               <a
                 className="btn btn-sm inline-flex items-center gap-1 mt-2"
                 href={selectedItem.dataUrl}
@@ -921,6 +922,7 @@ export function BillReceipt({ occ }) {
                 <DownloadIcon size={14} strokeWidth={2.5} />
                 {` Baixar`}
               </a>
+              )}
             </>
           ) : (
             <button

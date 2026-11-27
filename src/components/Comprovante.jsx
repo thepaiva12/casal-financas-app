@@ -4,6 +4,7 @@ import {
   Paperclip as PaperclipIcon,
 } from "lucide-react";
 import { useRef } from "react";
+import { receiptSafe } from "../lib/comprovante";
 export function ReceiptPicker({ onPick, label }) {
   let item = useRef(null),
     item2 = useRef(null);
@@ -46,6 +47,8 @@ export function ReceiptPicker({ onPick, label }) {
   );
 }
 export function ReceiptPreview({ r: item }) {
+  if (!receiptSafe(item))
+    return <p className="box p-3 text-sm">Comprovante em formato inválido.</p>;
   return item.mime === `application/pdf` ? (
     <p className="box p-3 text-sm flex items-center gap-2">
       <FileTextIcon size={18} strokeWidth={2.5} />

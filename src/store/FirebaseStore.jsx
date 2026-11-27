@@ -1,4 +1,4 @@
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import {
   collection,
   doc,
@@ -11,7 +11,7 @@ import {
 } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
 import { CenteredScreen, FindHousehold, LoginScreen } from "../auth/telas";
-import { auth, firestoreDb } from "../firebase";
+import { auth, firestoreDb, sairDaConta } from "../firebase";
 import {
   COLLECTIONS,
   createInvite,
@@ -234,7 +234,7 @@ export function SyncStatus({
         () => ({
           mode: `live`,
           photoURL: user.photoURL ?? null,
-          signOut: () => void signOut(auth),
+          signOut: () => void sairDaConta(),
           createInvite: () => createInvite(s, user.uid),
           deleteAccount: () => leaveHousehold(user, state.household),
           listHouseholds: () => findHouseholds(user.uid),

@@ -20,7 +20,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { firestoreDb } from "../firebase";
+import { firestoreDb, limparDadosLocais } from "../firebase";
 import { DEFAULT_CATEGORIES } from "./categorias";
 
 export const COLLECTIONS = [
@@ -319,4 +319,5 @@ export async function leaveHousehold(e, t) {
     });
   await deleteDoc(doc(n, `users`, e.uid));
   await deleteUser(e);
+  await limparDadosLocais();
 }

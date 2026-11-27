@@ -36,3 +36,17 @@ describe("lembrete .ics sem injeção", () => {
     expect(ics.includes(`\r`) && ics.replace(/\r\n/g, ``).includes(`\r`)).toBe(false);
   });
 });
+
+import { receiptSafe } from "../src/lib/comprovante";
+describe("comprovante só imagem/PDF", () => {
+  it("aceita data: do mesmo tipo", () => {
+    expect(receiptSafe({ mime: "image/jpeg", dataUrl: "data:image/jpeg;base64,AAAA" })).toBe(true);
+    expect(receiptSafe({ mime: "application/pdf", dataUrl: "data:application/pdf;base64,AAAA" })).toBe(true);
+  });
+  it("recusa link e tipo trocado", () => {
+    expect(receiptSafe({ mime: "image/jpeg", dataUrl: "https://evil.example/x" })).toBe(false);
+    expect(receiptSafe({ mime: "image/jpeg", dataUrl: "javascript:alert(1)" })).toBe(false);
+    expect(receiptSafe({ mime: "image/jpeg", dataUrl: "data:text/html;base64,AAAA" })).toBe(false);
+    expect(receiptSafe(null)).toBe(false);
+  });
+});

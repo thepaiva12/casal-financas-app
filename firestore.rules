@@ -192,6 +192,8 @@ service cloud.firestore {
           && request.resource.data.mime in ['image/jpeg', 'image/png', 'application/pdf']
           && request.resource.data.dataUrl is string
           && request.resource.data.dataUrl.size() <= 900000
+          // Só imagem/PDF em base64, do mesmo tipo do mime (nada de link https: ou javascript:)
+          && request.resource.data.dataUrl.matches('^data:' + request.resource.data.mime + ';base64,[A-Za-z0-9+/=]+$')
           && request.resource.data.occurrenceId is string;
         allow update: if false;
       }

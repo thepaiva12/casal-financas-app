@@ -100,3 +100,10 @@ export function useReceiptPicker() {
     pick: o,
   };
 }
+
+// Só mostra/baixa comprovante que é mesmo imagem/PDF em base64 do tipo declarado
+export const receiptSafe = (r) =>
+  !!r &&
+  [`image/jpeg`, `image/png`, `application/pdf`].includes(r.mime) &&
+  typeof r.dataUrl === `string` &&
+  r.dataUrl.startsWith(`data:${r.mime};base64,`);

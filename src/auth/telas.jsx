@@ -2,11 +2,10 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,
-  signOut,
 } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { Assinatura } from "../components/ui";
-import { auth } from "../firebase";
+import { auth, sairDaConta } from "../firebase";
 import {
   acceptInvite,
   createHousehold,
@@ -145,7 +144,7 @@ export function ChooseHousehold({ user, households }) {
           </p>
         )}
       </div>
-      <button className="text-sm underline mt-4" onClick={() => signOut(auth)}>
+      <button className="text-sm underline mt-4" onClick={() => sairDaConta()}>
         Sair
       </button>
     </CenteredScreen>
@@ -241,7 +240,7 @@ export function CreateOrJoinHousehold({ user }) {
           {selectedItem}
         </p>
       )}
-      <button className="text-sm underline mt-4" onClick={() => signOut(auth)}>
+      <button className="text-sm underline mt-4" onClick={() => sairDaConta()}>
         Sair
       </button>
     </CenteredScreen>
