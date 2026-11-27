@@ -44,6 +44,7 @@ const GROUP_COLORS = {
   daily: `var(--glow)`,
   "non-essential": `color-mix(in srgb, var(--navy-2) 45%, white)`,
   investment: `var(--navy)`,
+  giving: `color-mix(in srgb, var(--glow) 55%, var(--navy))`,
   debt: `color-mix(in srgb, var(--navy) 30%, white)`,
 };
 const shortDate = (iso) =>

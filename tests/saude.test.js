@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emergencyReserve, findReserveGoal, fixedMonthlyCost, rule503020 } from "../src/lib/saude";
+import { budgetRule, emergencyReserve, findReserveGoal, fixedMonthlyCost, rule503020 } from "../src/lib/saude";
 
 describe("reserva de emergência", () => {
   const occ = (month, c, extra = {}) => ({ month, amountCents: c, ...extra });
@@ -30,5 +30,21 @@ describe("regra 50/30/20", () => {
   });
   it("sem entradas os percentuais ficam zerados", () => {
     expect(rule503020(0, { essential: 1000 }).map((p) => p.pct)).toEqual([0, 0, 0]);
+  });
+});
+
+describe("regra 50/20/20/10 (com dízimos e ofertas)", () => {
+  it("separa dízimos e ofertas em 10% e desejos em até 20%", () => {
+    const r = budgetRule(1000000, { essential: 450000, "non-essential": 100000, daily: 120000, investment: 100000, giving: 100000 }, 50000, "50202010");
+    expect(r.map((p) => [p.key, p.pct, p.ok])).toEqual([
+      ["needs", 45, true],
+      ["wants", 22, false],
+      ["future", 15, false],
+      ["giving", 10, true],
+    ]);
+  });
+  it("na 50/30/20 o dízimo conta como futuro", () => {
+    const r = budgetRule(100000, { giving: 10000, investment: 10000 }, 0, "503020");
+    expect(r.find((p) => p.key === "future").pct).toBe(20);
   });
 });

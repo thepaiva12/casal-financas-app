@@ -39,8 +39,8 @@ const STEPS = [
     route: `/`,
     screen: `Painel`,
     target: [`regra`],
-    title: `Regra 50/30/20`,
-    text: `Das entradas do mês, o ideal é até 50% em necessidades, até 30% em desejos e pelo menos 20% para o futuro. Vermelho mostra onde ajustar.`,
+    title: `Regra do orçamento`,
+    text: `Como as entradas do mês estão sendo usadas: necessidades, desejos, futuro e dízimos e ofertas (regra 50/20/20/10, ou 50/30/20 em Configurações). Vermelho mostra onde ajustar.`,
   },
   {
     route: `/`,

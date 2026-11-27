@@ -4,6 +4,7 @@ export const GROUP_LABELS = {
   essential: `Essenciais`,
   "non-essential": `Não essenciais`,
   investment: `Investimento`,
+  giving: `Dízimos e ofertas`,
   debt: `Dívidas`,
   daily: `Dia a dia`,
 };
@@ -12,6 +13,7 @@ export const GROUP_ORDER = [
   `essential`,
   `non-essential`,
   `investment`,
+  `giving`,
   `debt`,
   `daily`,
 ];
@@ -69,13 +71,13 @@ export const DEFAULT_CATEGORIES = [
     id: `cat-gift`,
     name: `Oferta`,
     icon: `gift`,
-    group: `investment`,
+    group: `giving`,
   },
   {
     id: `cat-church`,
     name: `Dízimo`,
     icon: `church`,
-    group: `investment`,
+    group: `giving`,
   },
   {
     id: `cat-shield`,
@@ -135,6 +137,17 @@ export function groupCategories(e) {
     } else {
       n.push(e);
     }
+  }
+  // Dízimo e oferta saem de "investimento" e vão para o grupo próprio (uma vez só:
+  // se a pessoa mudar de volta, a marca givingMigrated impede repetir)
+  for (let c of e) {
+    if (
+      !c.deletedAt &&
+      !c.givingMigrated &&
+      c.group === `investment` &&
+      /d[ií]zimo|oferta/i.test(c.name ?? ``)
+    )
+      r.push({ id: c.id, patch: { group: `giving`, givingMigrated: true } });
   }
   for (let e of EXTRA_CATEGORY_ICONS) {
     let n = t.get(e);

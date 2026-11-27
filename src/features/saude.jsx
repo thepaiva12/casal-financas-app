@@ -7,9 +7,11 @@ import {
   emergencyReserve,
   findReserveGoal,
   fixedMonthlyCost,
-  rule503020,
+  BUDGET_RULES,
+  budgetRule,
 } from "../lib/saude";
 import { useMonth } from "../store/mes";
+import { DEFAULT_PREFS } from "../store/padroes";
 import { useMonthData, useStore } from "../store/store";
 import { groupKey, spentByCategory } from "./limites";
 
@@ -143,14 +145,18 @@ export function RuleCard() {
     state.categories,
   );
   const grupos = Object.fromEntries(
-    [`essential`, `debt`, `non-essential`, `daily`, `investment`].map((g) => [
+    [`essential`, `debt`, `non-essential`, `daily`, `investment`, `giving`].map((g) => [
       g,
       porCategoria.get(groupKey(g)) ?? 0,
     ]),
   );
-  const partes = rule503020(entradas, grupos, v.forecast.couple.goals);
+  const chave = BUDGET_RULES[state.prefs?.budgetRule]
+    ? state.prefs.budgetRule
+    : DEFAULT_PREFS.budgetRule;
+  const regra = BUDGET_RULES[chave];
+  const partes = budgetRule(entradas, grupos, v.forecast.couple.goals, chave);
   return (
-    <Cartao icon={PieChartIcon} title="Regra 50/30/20" tour="regra">
+    <Cartao icon={PieChartIcon} title={regra.nome} tour="regra">
       {entradas <= 0 ? (
         <p className="text-sm text-ink/60">
           Lance as entradas do mês para ver a divisão.
@@ -158,8 +164,7 @@ export function RuleCard() {
       ) : (
         <>
           <p className="text-xs text-ink/55 -mt-1 mb-4">
-            Das entradas do mês: até 50% em necessidades, até 30% em desejos e
-            pelo menos 20% para o futuro.
+            Das entradas do mês: {regra.resumo}.
           </p>
           <div className="space-y-4">
             {partes.map((p) => (
@@ -190,13 +195,7 @@ export function RuleCard() {
                     <Money cents={p.cents} /> de <Money cents={p.idealCents} />{" "}
                     {p.max ? `no máximo` : `no mínimo`}
                   </span>
-                  <span>
-                    {p.key === `needs`
-                      ? `essenciais + dívidas`
-                      : p.key === `wants`
-                        ? `não essenciais + dia a dia`
-                        : `investimento + metas`}
-                  </span>
+                  <span>{p.legenda}</span>
                 </p>
               </div>
             ))}

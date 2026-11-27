@@ -37,7 +37,7 @@ Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cad
   - limite comprometido e livre.
 - **Saúde financeira:**
   - **reserva de emergência:** quantos meses do custo fixo o dinheiro guardado cobre (recomendado: 3 a 6);
-  - **regra 50/30/20:** necessidades, desejos e futuro, comparados com as entradas do mês.
+  - **regra do orçamento:** 50/30/20 (necessidades, desejos e futuro) ou 50/20/20/10 (com 10% para dízimos e ofertas), escolhida em Configurações.
 - **Histórico e lixeira:** quem fez cada alteração e quando. O que for apagado pode ser restaurado por 30 dias.
 - **Visual:**
   - tema Azul, Rosa, Preto ou Lilás, que cada pessoa escolhe para si;
