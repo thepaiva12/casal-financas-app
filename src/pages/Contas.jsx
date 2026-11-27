@@ -1049,7 +1049,13 @@ export function BillsPage() {
     .filter((occ) => occ.month === month && !occ.deletedAt)
     .sort((x, y) => x.dueDate.localeCompare(y.dueDate));
 
-  const counts = { all: occurrences.length, paid: 0, due: 0, late: 0 };
+  // contas pagas no cartão aparecem na lista, mas são cobradas na fatura
+  const counts = {
+    all: occurrences.filter((o) => !o.viaCard).length,
+    paid: 0,
+    due: 0,
+    late: 0,
+  };
   for (const occ of occurrences) if (!occ.viaCard) counts[statusOf(occ)]++;
   const pct = (n) =>
     counts.all ? `(${Math.round((n / counts.all) * 100)}%)` : ``;

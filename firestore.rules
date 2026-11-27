@@ -95,7 +95,9 @@ service cloud.firestore {
           && d.description is string && d.description.size() > 0 && d.description.size() <= 120
           && isCents(d.amountCents)
           && d.installments is int && d.installments >= 1 && d.installments <= 24
-          && isMonth(d.firstDueMonth) && d.date is string
+          && isMonth(d.firstDueMonth)
+          && d.date is string && d.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+          && exists(/databases/$(db)/documents/households/$(hid)/cards/$(d.cardId))
           && memberOrBoth(hid, d.payer) && d.spentBy in hh(hid).memberIds);
       // Limite: saldo da meta (uso <= saldo) não dá para somar nas regras; validado no app.
     }

@@ -237,12 +237,33 @@ function CardForm({ card, onClose }) {
     onClose();
   }
   function apagar() {
-    if (confirm(`Apagar o cartão ${card.name}? As compras dele continuam na lixeira por 30 dias.`)) {
-      for (const p of state.cardPurchases ?? [])
-        if (p.cardId === card.id && !p.deletedAt) remove(`cardPurchases`, p.id);
-      remove(`cards`, card.id);
-      onClose();
-    }
+    const contasNoCartao = state.bills.filter(
+      (b) => b.viaCard === card.id && !b.deletedAt,
+    );
+    if (
+      !confirm(
+        `Apagar o cartão ${card.name}? As compras dele vão para a lixeira (30 dias) e as faturas em aberto saem de Contas.` +
+          (contasNoCartao.length
+            ? ` ${contasNoCartao.length === 1 ? `A conta paga nele volta` : `As ${contasNoCartao.length} contas pagas nele voltam`} a ser cobrada${contasNoCartao.length === 1 ? `` : `s`} à parte.`
+            : ``),
+      )
+    )
+      return;
+    // 1º o cartão: assim a fatura automática para de recalcular enquanto
+    // o resto é apagado (duas gravações na mesma fatura o servidor recusa)
+    remove(`cards`, card.id);
+    // faturas em aberto saem de Contas; as pagas ficam no histórico
+    for (const o of state.billOccurrences)
+      if (o.cardId === card.id && !o.deletedAt && o.status !== `paid`)
+        remove(`billOccurrences`, o.id);
+    // contas pagas no cartão voltam a ser contas normais (senão sumiriam do caixa)
+    for (const b of contasNoCartao) update(`bills`, b.id, { viaCard: null });
+    for (const o of state.billOccurrences)
+      if (o.viaCard === card.id && !o.deletedAt)
+        update(`billOccurrences`, o.id, { viaCard: null });
+    for (const p of state.cardPurchases ?? [])
+      if (p.cardId === card.id && !p.deletedAt) remove(`cardPurchases`, p.id);
+    onClose();
   }
   return (
     <Modal title={card ? `Editar cartão` : `Novo cartão`} onClose={onClose}>
