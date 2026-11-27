@@ -1,4 +1,4 @@
-import { Plus as PlusIcon } from "lucide-react";
+import { Pencil as PencilIcon, Plus as PlusIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { LeftoverForecast } from "../components/Previsao";
 import {
@@ -21,10 +21,11 @@ import {
   addMonths,
   currentMonth,
   monthLabel,
+  monthsBetween,
   monthOf,
   today,
 } from "../lib/datas";
-import { parseMoney } from "../lib/dinheiro";
+import { formatMoney, parseMoney } from "../lib/dinheiro";
 import { computeShares } from "../lib/divisao";
 import { useMonth } from "../store/mes";
 import { useMemberName, useMonthData, useStore } from "../store/store";
@@ -40,6 +41,7 @@ export function GoalsPage() {
     [value, value2] = useState(`all`),
     [isOpen, isOpen2] = useState(false),
     [selectedItem, selectedItem2] = useState(null),
+    [editando, setEditando] = useState(null),
     value3 = currentMonth(),
     items = state.goals.filter(
       (item) =>
@@ -254,6 +256,14 @@ export function GoalsPage() {
                 >
                   Devolver ao caixa
                 </button>
+                <button
+                  className="btn btn-sm flex items-center gap-1 ml-auto"
+                  onClick={() => setEditando(item)}
+                  aria-label={`Editar ${item.name}`}
+                >
+                  <PencilIcon size={14} />
+                  {` Editar`}
+                </button>
               </div>
             </section>
           );
@@ -265,6 +275,13 @@ export function GoalsPage() {
         )}
       </div>
       {isOpen && <NewGoalDialog onClose={() => isOpen2(false)} />}
+      {editando && (
+        <NewGoalDialog
+          goal={editando}
+          balance={value4(editando.id)}
+          onClose={() => setEditando(null)}
+        />
+      )}
       {selectedItem && (
         <GoalMovementDialog
           goal={selectedItem.goal}
@@ -276,14 +293,24 @@ export function GoalsPage() {
     </div>
   );
 }
-export function NewGoalDialog({ onClose }) {
-  let { state, members, create } = useStore(),
+// valor em centavos no formato do campo (1234,56)
+const centsToField = (c) => (c / 100).toFixed(2).replace(`.`, `,`);
+
+export function NewGoalDialog({ onClose, goal = null, balance = 0 }) {
+  let { state, members, create, update, remove } = useStore(),
     value = useMemberName(),
-    value2 = currentMonth(),
-    [value3, value4] = useState(``),
-    [value5, value6] = useState(``),
-    [value7, value8] = useState(state.me),
-    [value9, value10] = useState(`6`),
+    // ao editar, o prazo conta a partir do mês em que a meta começou
+    value2 = goal?.startMonth ?? currentMonth(),
+    [value3, value4] = useState(goal?.name ?? ``),
+    [value5, value6] = useState(goal ? centsToField(goal.targetCents) : ``),
+    [value7, value8] = useState(goal?.owner ?? state.me),
+    [value9, value10] = useState(
+      goal
+        ? goal.targetMonth
+          ? String(monthsBetween(goal.startMonth, goal.targetMonth) + 1)
+          : `0`
+        : `6`,
+    ),
     [selectedItem, selectedItem2] = useState(null),
     value11 = parseMoney(value5),
     value12 = Number(value9),
@@ -295,12 +322,10 @@ export function NewGoalDialog({ onClose }) {
       return selectedItem2(`Digite o valor alvo, como 600,00`);
     if (value9 && (!Number.isInteger(value12) || value12 < 0))
       return selectedItem2(`Prazo em meses inválido`);
-    create(`goals`, {
+    const dados = {
       name: value3.trim(),
-      icon: null,
       targetCents: value11,
       targetMonth: value13,
-      startMonth: value2,
       owner: value7,
       split:
         value7 === `both`
@@ -309,12 +334,28 @@ export function NewGoalDialog({ onClose }) {
             }
           : null,
       monthlyPlanCents: value14?.monthly ?? null,
-      status: `active`,
-    });
+    };
+    if (goal) update(`goals`, goal.id, dados);
+    else
+      create(`goals`, {
+        ...dados,
+        icon: null,
+        startMonth: value2,
+        status: `active`,
+      });
+    onClose();
+  }
+  function excluir() {
+    if (balance > 0)
+      return selectedItem2(
+        `Esta meta ainda tem ${formatMoney(balance)} guardados. Use “Devolver ao caixa” ou “Usar na compra” para zerar antes de excluir.`,
+      );
+    if (!confirm(`Excluir a meta “${goal.name}”? Ela vai para a Lixeira.`)) return;
+    remove(`goals`, goal.id);
     onClose();
   }
   return (
-    <Modal title="Nova meta" onClose={onClose}>
+    <Modal title={goal ? `Editar meta` : `Nova meta`} onClose={onClose}>
       <Field label="Nome" error={selectedItem}>
         <input
           className="field"
@@ -356,7 +397,13 @@ export function NewGoalDialog({ onClose }) {
           />
         )}
       </div>
-      <Field label="Prazo em meses (0 = sem prazo)">
+      <Field
+        label={
+          goal
+            ? `Prazo em meses desde ${monthLabel(value2)} (0 = sem prazo)`
+            : `Prazo em meses (0 = sem prazo)`
+        }
+      >
         <input
           className="field num"
           inputMode="numeric"
@@ -375,8 +422,13 @@ export function NewGoalDialog({ onClose }) {
         </p>
       )}
       <button className="btn btn-ink w-full" onClick={ee}>
-        Criar meta
+        {goal ? `Salvar` : `Criar meta`}
       </button>
+      {goal && (
+        <button className="btn w-full mt-2 text-[var(--danger-fg)]" onClick={excluir}>
+          Excluir meta
+        </button>
+      )}
     </Modal>
   );
 }
