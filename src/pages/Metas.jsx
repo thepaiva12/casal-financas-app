@@ -119,6 +119,40 @@ export function GoalsPage() {
           ]}
         />
       </div>
+      {items.length > 0 &&
+        (() => {
+          // Soma das metas ativas (respeita o filtro)
+          const alvo = items.reduce((t, g) => t + g.targetCents, 0),
+            guardado = items.reduce(
+              (t, g) => t + Math.min(Math.max(value4(g.id), 0), g.targetCents),
+              0,
+            ),
+            falta = Math.max(alvo - guardado, 0),
+            pct = alvo ? Math.min(100, Math.round((guardado / alvo) * 100)) : 0;
+          return (
+            <section data-tour="metas-soma" className="box-strong p-3 mb-4">
+              <p className="label mb-2">
+                {`Soma das metas · ${items.length} ${items.length === 1 ? `meta` : `metas`}`}
+              </p>
+              <div className="grid grid-cols-3 gap-3 mb-2">
+                <div>
+                  <p className="text-xs text-ink/60">Objetivo</p>
+                  <Money cents={alvo} />
+                </div>
+                <div>
+                  <p className="text-xs text-ink/60">Guardado</p>
+                  <Money cents={guardado} />
+                </div>
+                <div>
+                  <p className="text-xs text-ink/60">Falta</p>
+                  <Money cents={falta} />
+                </div>
+              </div>
+              <ProgressBar value={guardado} max={alvo} label="Soma das metas" />
+              <p className="text-sm mt-1 num">{pct}% concluído</p>
+            </section>
+          );
+        })()}
       <div className="space-y-4">
         {items.map((item) => {
           let value6 = value4(item.id),
