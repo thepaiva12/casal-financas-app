@@ -380,7 +380,7 @@ export function ExpensesPage() {
         actions={
           <>
             <button
-              className="btn btn-sm flex items-center gap-1"
+              className="btn btn-sm hidden md:flex items-center gap-1"
               onClick={() => isOpen4(true)}
             >
               <UploadIcon size={14} strokeWidth={2.5} />

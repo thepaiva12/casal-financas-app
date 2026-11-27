@@ -7,21 +7,29 @@ import {
   FileText as FileTextIcon,
   LayoutDashboard as LayoutDashboardIcon,
   LogOut as LogOutIcon,
-  Menu as MenuIcon,
+  House as HouseIcon,
   PiggyBank as PiggyBankIcon,
   Plus as PlusIcon,
   Receipt as ReceiptIcon,
   Settings as SettingsIcon,
   Trash as TrashIcon,
 } from "lucide-react";
-import { Suspense, lazy, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes } from "react-router";
+import { Suspense, lazy, useEffect, useState } from "react";
+import {
+  BrowserRouter,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router";
 import { QuickSearch } from "./components/BuscaRapida";
 import { ConnectionBanner, DemoBanner } from "./components/StatusConexao";
 import { MonthPicker } from "./components/ui";
 import { NoticesBell } from "./features/avisos";
 import { ExpenseForm, ExpensesPage } from "./pages/Gastos";
 import { DashboardPage } from "./pages/Painel";
+import { DesktopNotice, MobileHome } from "./pages/InicioCelular";
+import { OPEN_NEW_EXPENSE, PHONE_ROUTES, useIsPhone } from "./lib/celular";
 import { Tutorial } from "./components/Tutorial";
 import { exitDemo, isDemoMode } from "./lib/demo";
 import { MonthProvider } from "./store/mes";
@@ -134,9 +142,10 @@ function Avatar({ src, name, className = `` }) {
 }
 
 export function Layout() {
+  const phone = useIsPhone();
+  const { pathname } = useLocation();
   let { state, extras } = useStore(),
     [t, n] = useState(false),
-    [r, i] = useState(false),
     [collapsed, setCollapsed] = useState(() => {
       try {
         return localStorage.getItem(MENU_KEY) === `closed`;
@@ -164,6 +173,12 @@ export function Layout() {
       `flex items-center py-2.5 rounded-2xl font-semibold text-sm transition-all duration-300 ${collapsed ? `px-0 justify-center gap-0` : `px-3.5 gap-3`} ${isActive ? `selected` : `text-ink/70 hover:bg-white/70 hover:text-ink`}`,
     mobileLink = ({ isActive }) =>
       `flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-semibold text-sm transition-colors ${isActive ? `selected` : `text-ink/70 hover:bg-white/70 hover:text-ink`}`;
+  // "Lançar gasto" da tela inicial do celular abre o mesmo formulário
+  useEffect(() => {
+    const abrir = () => n(true);
+    window.addEventListener(OPEN_NEW_EXPENSE, abrir);
+    return () => window.removeEventListener(OPEN_NEW_EXPENSE, abrir);
+  }, []);
   return (
     <div
       className="min-h-dvh md:grid md:transition-[grid-template-columns] md:duration-300 md:ease-out"
@@ -258,10 +273,13 @@ export function Layout() {
             </span>
           </span>
           <span className="flex items-center gap-1.5 sm:gap-2">
-            <span data-tour="avisos">
+            {/* no celular fica só o mês: sino e busca são da versão completa */}
+            <span data-tour="avisos" className="hidden md:block">
               <NoticesBell />
             </span>
-            <QuickSearch pages={NAV_ITEMS} onNewExpense={() => n(true)} />
+            <span className="hidden md:contents">
+              <QuickSearch pages={NAV_ITEMS} onNewExpense={() => n(true)} />
+            </span>
             <span data-tour="mes">
               <MonthPicker />
             </span>
@@ -277,8 +295,14 @@ export function Layout() {
               </p>
             }
           >
+            {phone && !PHONE_ROUTES.includes(pathname) && (
+              <DesktopNotice className="mb-4" />
+            )}
             <Routes>
-              <Route path="/" element={<DashboardPage />} />
+              <Route
+                path="/"
+                element={phone ? <MobileHome /> : <DashboardPage />}
+              />
               <Route path="/contas" element={<BillsPage />} />
               <Route path="/entradas" element={<IncomesPage />} />
               <Route path="/gastos" element={<ExpensesPage />} />
@@ -295,7 +319,10 @@ export function Layout() {
         data-tour="menu-mobile"
         className="md:hidden glass fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 rounded-[26px] shadow-[var(--shadow)] grid grid-cols-5 items-center z-40 px-1"
       >
-        {NAV_ITEMS.slice(0, 2).map(({ to, label, icon: Icon }) => (
+        {[
+          { to: `/`, label: `Início`, icon: HouseIcon },
+          { to: `/contas`, label: `Contas`, icon: FileTextIcon },
+        ].map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -316,40 +343,22 @@ export function Layout() {
         >
           <PlusIcon size={26} strokeWidth={3} />
         </button>
-        <NavLink
-          to="/gastos"
-          className={({ isActive }) =>
-            `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${isActive ? `text-ink` : `text-ink/45`}`
-          }
-        >
-          <ReceiptIcon size={20} strokeWidth={2} />
-          Gastos
-        </NavLink>
-        <button
-          className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-ink/45"
-          onClick={() => i((e) => !e)}
-          aria-expanded={r}
-        >
-          <MenuIcon size={20} strokeWidth={2} />
-          Mais
-        </button>
+        {[
+          { to: `/entradas`, label: `Entradas`, icon: ArrowDownLeftIcon },
+          { to: `/gastos`, label: `Gastos`, icon: ReceiptIcon },
+        ].map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${isActive ? `text-ink` : `text-ink/45`}`
+            }
+          >
+            <Icon size={20} strokeWidth={2} />
+            {label}
+          </NavLink>
+        ))}
       </nav>
-      {r && (
-        <div
-          className="md:hidden fixed bottom-24 right-3 box-strong z-50 flex flex-col p-2 gap-1 min-w-48"
-          onClick={() => i(false)}
-        >
-          {NAV_ITEMS.filter(
-            (e) => ![`/`, `/contas`, `/gastos`].includes(e.to),
-          ).map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={mobileLink}>
-              <Icon size={18} strokeWidth={2} />
-              {` `}
-              {label}
-            </NavLink>
-          ))}
-        </div>
-      )}
       {t && <ExpenseForm onClose={() => n(false)} />}
       {isDemoMode() && <Tutorial />}
     </div>

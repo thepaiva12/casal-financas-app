@@ -10,6 +10,7 @@ Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cad
 
 ## O que o app faz
 
+- **No celular, só o essencial:** caixa do mês, lançar gasto, contas a pagar e entradas. A administração completa fica no computador ou tablet.
 - **Painel:**
   - entradas, contas, gastos e quanto está disponível no mês;
   - um gráfico para onde foi o dinheiro;

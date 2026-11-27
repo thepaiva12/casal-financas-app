@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { useIsPhone } from "../lib/celular";
 import { enteredDemoNow } from "../lib/demo";
 
 // Tour guiado do modo de teste: passa por todas as telas, escurece a tela e
@@ -234,6 +235,65 @@ const STEPS = [
   },
 ];
 
+// Tour do celular: só as telas que existem no celular
+const MOBILE_STEPS = [
+  {
+    route: `/`,
+    screen: `Início`,
+    title: `Bem-vindo ao Casal Finanças 👋`,
+    text: `Este é um teste com dados de exemplo da Ana e do Bruno. Mexa à vontade: nada vai para a nuvem. No celular, o app mostra só o essencial.`,
+  },
+  {
+    route: `/`,
+    screen: `Início`,
+    target: [`mobile-caixa`],
+    title: `Caixa do mês`,
+    text: `Quanto sobra para o casal: entradas menos contas, gastos e metas.`,
+  },
+  {
+    route: `/`,
+    screen: `Início`,
+    target: [`mobile-gasto`],
+    title: `Lançar gasto`,
+    text: `Mercado, lanche, Uber… Digite o valor e pronto: aparece na hora no celular dos dois. O botão + embaixo faz o mesmo de qualquer tela.`,
+  },
+  {
+    route: `/`,
+    screen: `Início`,
+    target: [`mobile-contas`],
+    title: `Contas a pagar`,
+    text: `As próximas contas do mês, com as atrasadas em vermelho.`,
+  },
+  {
+    route: `/contas`,
+    screen: `Contas`,
+    click: `contas-aba-all`,
+    target: [`contas-lista`],
+    title: `Pagar uma conta`,
+    text: `Toque no status para marcar como paga e anexar o comprovante. As abas separam pagas, a vencer e atrasadas.`,
+  },
+  {
+    route: `/entradas`,
+    screen: `Entradas`,
+    target: [`entradas-pessoa`],
+    title: `Entradas de cada um`,
+    text: `Salário e freelas do mês. Salário todo mês igual? Copie do mês anterior.`,
+  },
+  {
+    route: `/`,
+    screen: `Início`,
+    target: [`mobile-aviso`],
+    title: `Administração completa`,
+    text: `Metas, análise, categorias e configurações ficam no computador ou no tablet.`,
+  },
+  {
+    route: `/`,
+    screen: `Pronto`,
+    title: `Agora é com você ✨`,
+    text: `Lance um gasto e pague uma conta para ver como fica. Para usar de verdade com seu par, toque em Sair e entre com o Google.`,
+  },
+];
+
 function findTarget(names) {
   for (const name of names ?? []) {
     for (const el of document.querySelectorAll(`[data-tour="${name}"]`)) {
@@ -266,8 +326,10 @@ export function Tutorial() {
   const [vw, setVw] = useState(() => window.innerWidth);
   const [vh, setVh] = useState(() => window.innerHeight);
 
-  const step = STEPS[index];
-  const total = STEPS.length;
+  const phone = useIsPhone();
+  const steps = phone ? MOBILE_STEPS : STEPS;
+  const step = steps[index];
+  const total = steps.length;
 
   const close = useCallback(() => {
     setOpen(false);
