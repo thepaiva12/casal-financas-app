@@ -107,6 +107,7 @@ export function CategoryBreakdown() {
       for (let month2 of state.billOccurrences)
         month2.month === month &&
           !month2.deletedAt &&
+          !month2.viaCard &&
           value4(month2.categoryId, month2.amountCents);
       for (let month2 of state.expenses)
         month2.month === month &&

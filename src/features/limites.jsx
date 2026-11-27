@@ -12,6 +12,7 @@ export function spentByCategory(item, item2) {
   for (let item3 of item)
     item3.deletedAt ||
       item3.fundedByGoal ||
+      item3.viaCard ||
       (value2(item3.categoryId, item3.amountCents),
       value2(
         groupKey(categoryGroup(item2, item3.categoryId)),

@@ -74,14 +74,14 @@ function CardBlock({ card, onEdit }) {
   const memberName = useMemberName();
   const atual = monthOf(today());
   const compras = state.cardPurchases ?? [];
-  const meses = invoiceMonths(card, compras).filter((m) => m >= addMonths(atual, -2));
+  const meses = invoiceMonths(card, compras, state.billOccurrences).filter((m) => m >= addMonths(atual, -2));
   const padrao = meses.find((m) => m >= atual) ?? meses[meses.length - 1] ?? atual;
   const [mes, setMes] = useState(padrao);
   const ocorrencia = (m) =>
     state.billOccurrences.find((o) => o.id === `fatura_${card.id}_${m}` && !o.deletedAt);
   const atualPaga = ocorrencia(atual)?.status === `paid`;
-  const usado = committedLimit(card, compras, atual, atualPaga);
-  const fatura = invoiceFor(card, compras, mes, members);
+  const usado = committedLimit(card, compras, atual, atualPaga, state.billOccurrences);
+  const fatura = invoiceFor(card, compras, mes, members, {}, state.billOccurrences);
   const occ = ocorrencia(mes);
   const pct = card.limitCents ? Math.min(100, (usado / card.limitCents) * 100) : 0;
 
@@ -176,19 +176,28 @@ function CardBlock({ card, onEdit }) {
                     <span className="font-semibold block truncate">{p.description}</span>
                     <span className="text-xs text-ink/55">
                       {p.date.slice(8)}/{p.date.slice(5, 7)} ·{" "}
-                      {total > 1 ? `parcela ${number}/${total}` : `à vista`} ·{" "}
+                      {p.fromBill
+                        ? `conta fixa`
+                        : total > 1
+                          ? `parcela ${number}/${total}`
+                          : `à vista`}{" "}
+                      ·{" "}
                       {memberName(p.payer)}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 shrink-0">
                     <Money cents={amount} />
-                    <button
-                      className="size-8 grid place-items-center rounded-xl text-ink/45 hover:text-[var(--danger-fg)] hover:bg-white/80"
-                      aria-label={`Apagar ${p.description}`}
-                      onClick={() => apagarCompra(p)}
-                    >
-                      <TrashIcon size={15} />
-                    </button>
+                    {p.fromBill ? (
+                      <span className="size-8" title="Conta paga no cartão: mude em Contas" />
+                    ) : (
+                      <button
+                        className="size-8 grid place-items-center rounded-xl text-ink/45 hover:text-[var(--danger-fg)] hover:bg-white/80"
+                        aria-label={`Apagar ${p.description}`}
+                        onClick={() => apagarCompra(p)}
+                      >
+                        <TrashIcon size={15} />
+                      </button>
+                    )}
                   </span>
                 </li>
               ))}

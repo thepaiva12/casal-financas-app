@@ -27,9 +27,27 @@ export function installmentFor(purchase, month) {
 }
 
 // Fatura do cartão no mês: itens, total e a parte de cada pessoa
-export function invoiceFor(card, purchases, month, members, incomes = {}) {
+// Mês da fatura de uma conta paga no cartão (o vencimento da conta é a "data da compra")
+export const billInvoiceMonth = (occ, card) =>
+  firstDueMonth(occ.dueDate, card.closingDay, card.dueDay);
+
+// Contas do mês pagas com este cartão (entram na fatura, não são cobradas à parte)
+const contasNoCartao = (card, occurrences) =>
+  occurrences.filter((o) => o.viaCard === card.id && !o.deletedAt);
+
+export function invoiceFor(card, purchases, month, members, incomes = {}, occurrences = []) {
   const items = [];
   const shares = {};
+  for (const o of contasNoCartao(card, occurrences)) {
+    if (billInvoiceMonth(o, card) !== month) continue;
+    items.push({
+      purchase: { id: o.id, description: o.name, date: o.dueDate, payer: o.payer, fromBill: true },
+      number: 1,
+      total: 1,
+      amount: o.amountCents,
+    });
+    for (const [uid, v] of Object.entries(o.shares ?? {})) shares[uid] = (shares[uid] ?? 0) + v;
+  }
   for (const p of purchases) {
     if (p.cardId !== card.id) continue;
     const parcela = installmentFor(p, month);
@@ -49,8 +67,9 @@ export function invoiceFor(card, purchases, month, members, incomes = {}) {
 }
 
 // Meses que têm alguma parcela deste cartão
-export function invoiceMonths(card, purchases) {
+export function invoiceMonths(card, purchases, occurrences = []) {
   const meses = new Set();
+  for (const o of contasNoCartao(card, occurrences)) meses.add(billInvoiceMonth(o, card));
   for (const p of purchases) {
     if (p.cardId !== card.id || p.deletedAt) continue;
     for (let k = 0; k < (p.installments ?? 1); k++) meses.add(addMonths(p.firstDueMonth, k));
@@ -60,8 +79,12 @@ export function invoiceMonths(card, purchases) {
 
 // Limite comprometido: parcelas que ainda vão vencer (a partir do mês atual;
 // a fatura do mês atual sai da conta quando estiver paga)
-export function committedLimit(card, purchases, currentMonth, currentPaid = false) {
+export function committedLimit(card, purchases, currentMonth, currentPaid = false, occurrences = []) {
   let total = 0;
+  for (const o of contasNoCartao(card, occurrences)) {
+    const m = billInvoiceMonth(o, card);
+    if (m > currentMonth || (m === currentMonth && !currentPaid)) total += o.amountCents;
+  }
   for (const p of purchases) {
     if (p.cardId !== card.id || p.deletedAt) continue;
     const parcelas = installmentAmounts(p.amountCents, p.installments ?? 1);

@@ -23,6 +23,7 @@ export function buildNotices(item) {
     value2 = monthOf(item.today);
   for (let item2 of item.billOccurrences)
     item2.deletedAt ||
+      item2.viaCard ||
       item2.status === `paid` ||
       (item2.dueDate < item.today && item2.month <= value2
         ? items.push({

@@ -80,6 +80,7 @@ export function planCopy(item) {
           payer: occurrence.payer,
           split: occurrence.split,
           sources: occurrence.sources ?? null,
+          viaCard: occurrence.viaCard ?? null,
           amountCents: occurrence.amountCents,
           shares: computeShares(
             occurrence.amountCents,

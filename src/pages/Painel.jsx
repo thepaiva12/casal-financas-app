@@ -732,6 +732,7 @@ export function useMonthNumbers() {
           (month) =>
             month.month === item &&
             !month.deletedAt &&
+            !month.viaCard &&
             month.status === `pending`,
         ),
       };

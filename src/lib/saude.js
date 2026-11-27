@@ -7,7 +7,7 @@ export function fixedMonthlyCost(billOccurrences, month) {
     .map((d) => addMonths(month, d))
     .map((m) =>
       billOccurrences
-        .filter((o) => o.month === m && !o.deletedAt)
+        .filter((o) => o.month === m && !o.deletedAt && !o.viaCard)
         .reduce((t, o) => t + o.amountCents, 0),
     )
     .filter((v) => v > 0);

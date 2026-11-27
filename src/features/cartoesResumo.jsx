@@ -15,7 +15,7 @@ export function CardsSummary({ compact = false }) {
   const compras = state.cardPurchases ?? [];
   if (compact && cartoes.length === 0) return null;
   const totalFaturas = cartoes.reduce(
-    (t, c) => t + invoiceFor(c, compras, month, members).total,
+    (t, c) => t + invoiceFor(c, compras, month, members, {}, state.billOccurrences).total,
     0,
   );
   return (
@@ -38,7 +38,7 @@ export function CardsSummary({ compact = false }) {
       ) : (
         <ul className="space-y-4">
           {cartoes.map((c) => {
-            const f = invoiceFor(c, compras, month, members);
+            const f = invoiceFor(c, compras, month, members, {}, state.billOccurrences);
             const occ = state.billOccurrences.find(
               (o) => o.id === `fatura_${c.id}_${month}` && !o.deletedAt,
             );
@@ -47,7 +47,7 @@ export function CardsSummary({ compact = false }) {
               state.billOccurrences.find(
                 (o) => o.id === `fatura_${c.id}_${atual}` && !o.deletedAt,
               )?.status === `paid`;
-            const usado = committedLimit(c, compras, atual, atualPaga);
+            const usado = committedLimit(c, compras, atual, atualPaga, state.billOccurrences);
             const pct = c.limitCents ? Math.min(100, (usado / c.limitCents) * 100) : 0;
             return (
               <li key={c.id}>

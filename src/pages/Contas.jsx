@@ -129,6 +129,7 @@ export function saveBillChanges(item, item2, amount, item3, item4) {
     value2 = (month) => ({
       name: amount.name,
       categoryId: amount.categoryId,
+      viaCard: amount.viaCard ?? null,
       payer: amount.payer,
       split: amount.split,
       sources: amount.sources,
@@ -144,6 +145,7 @@ export function saveBillChanges(item, item2, amount, item3, item4) {
     Object.assign(details, {
       name: amount.name,
       categoryId: amount.categoryId,
+      viaCard: amount.viaCard ?? null,
       payer: amount.payer,
       split: amount.split,
       sources: amount.sources,
@@ -251,6 +253,9 @@ export function BillForm({ occurrence, onClose }) {
     ),
     [value9, value10] = useState(occurrence?.categoryId ?? ``),
     [value11, value12] = useState(occurrence?.payer ?? state.me),
+    // conta paga no cartão: entra na fatura dele
+    [viaCard, setViaCard] = useState(occurrence?.viaCard ?? ``),
+    cartoes = (state.cards ?? []).filter((c) => !c.deletedAt),
     [value13, value14] = useState(occurrence?.split?.mode ?? `equal`),
     [ee, te] = useState(() => {
       let value17 = occurrence?.split?.fixed?.[members[0]];
@@ -384,6 +389,7 @@ export function BillForm({ occurrence, onClose }) {
           sources: ye,
           amountCents: he,
           dueDay: value17,
+          viaCard: viaCard || null,
         },
         // mudar a repetição muda a série: vale para este mês e os próximos
         ne ? (fe ? `future` : re) : `this`,
@@ -393,6 +399,7 @@ export function BillForm({ occurrence, onClose }) {
       create(`bills`, {
         name: value5.trim(),
         categoryId: value9,
+        viaCard: viaCard || null,
         payer: value11,
         split: ge,
         sources: ye,
@@ -471,12 +478,25 @@ export function BillForm({ occurrence, onClose }) {
           ))}
         </select>
       </Field>
-      <div className={`mb-3 ${members.length === 1 ? `hidden` : ``}`}>
+      <div
+        className={`mb-3 ${members.length === 1 && cartoes.length === 0 ? `hidden` : ``}`}
+      >
         <span className="label block mb-1">Quem paga</span>
         <SegmentedControl
           label="Quem paga"
-          value={value11}
-          onChange={value12}
+          value={viaCard ? `card:${viaCard}` : value11}
+          onChange={(v) => {
+            if (v.startsWith(`card:`)) {
+              const c = cartoes.find((x) => `card:${x.id}` === v);
+              setViaCard(c.id);
+              value12(
+                c.owner === `both` && members.length < 2 ? members[0] : c.owner,
+              );
+            } else {
+              setViaCard(``);
+              value12(v);
+            }
+          }}
           options={[
             ...members.map((item) => ({
               value: item,
@@ -490,8 +510,25 @@ export function BillForm({ occurrence, onClose }) {
                   },
                 ]
               : []),
+            ...cartoes.map((c) => ({
+              value: `card:${c.id}`,
+              label: (
+                <span className="inline-flex items-center justify-center gap-1">
+                  <CreditCardIcon size={12} className="shrink-0" />
+                  <span className="truncate">{c.name}</span>
+                </span>
+              ),
+            })),
           ]}
         />
+        {viaCard && (
+          <p className="text-xs text-ink/60 mt-1.5">
+            Paga no cartão {cartoes.find((c) => c.id === viaCard)?.name}: a
+            conta entra na fatura dele e não é cobrada à parte.
+            {members.length > 1 &&
+              ` A divisão segue o dono do cartão (${value2(value11)}).`}
+          </p>
+        )}
       </div>
       <div className="mb-3">
         <span className="label block mb-1">Paga com</span>
@@ -994,8 +1031,17 @@ export function BillsPage() {
   const [payerFilter, setPayerFilter] = useState(``);
 
   const isLate = (occ) => occ.status === `pending` && occ.dueDate < todayIso;
+  // conta paga no cartão: não tem status próprio, vai na fatura
   const statusOf = (occ) =>
-    occ.status === `paid` ? `paid` : isLate(occ) ? `late` : `due`;
+    occ.viaCard
+      ? `card`
+      : occ.status === `paid`
+        ? `paid`
+        : isLate(occ)
+          ? `late`
+          : `due`;
+  const cardName = (id) =>
+    (state.cards ?? []).find((c) => c.id === id)?.name ?? `cartão`;
   const category = (id) => state.categories.find((c) => c.id === id);
   const categoryName = (id) => category(id)?.name ?? `—`;
 
@@ -1004,7 +1050,7 @@ export function BillsPage() {
     .sort((x, y) => x.dueDate.localeCompare(y.dueDate));
 
   const counts = { all: occurrences.length, paid: 0, due: 0, late: 0 };
-  for (const occ of occurrences) counts[statusOf(occ)]++;
+  for (const occ of occurrences) if (!occ.viaCard) counts[statusOf(occ)]++;
   const pct = (n) =>
     counts.all ? `(${Math.round((n / counts.all) * 100)}%)` : ``;
   const paidCents = occurrences
@@ -1063,7 +1109,13 @@ export function BillsPage() {
   const dueLabel = (occ) =>
     `${Number(occ.dueDate.slice(8))} ${monthLabel(occ.dueDate.slice(0, 7)).slice(0, 3).toLowerCase()}`;
 
-  const statusButton = (occ) => (
+  const statusButton = (occ) =>
+    occ.viaCard ? (
+      <span className="tag tag-dashed whitespace-nowrap" title="Entra na fatura do cartão">
+        <CreditCardIcon size={11} className="inline -mt-0.5 mr-1" />
+        No {cardName(occ.viaCard)}
+      </span>
+    ) : (
     <button
       onClick={() => togglePaid(occ)}
       aria-label={
@@ -1074,7 +1126,7 @@ export function BillsPage() {
     >
       <StatusTag status={occ.status} late={isLate(occ)} />
     </button>
-  );
+    );
   const actionButtons = (occ) => (
     <span className="flex items-center gap-0.5">
       {[

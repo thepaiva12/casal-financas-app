@@ -40,3 +40,20 @@ describe("cartão de crédito", () => {
     expect(committedLimit(card, [compra], "2027-02", true)).toBe(0);
   });
 });
+
+describe("conta paga no cartão", () => {
+  const card = { id: "c1", closingDay: 3, dueDay: 10 };
+  const netflix = { id: "b1_2026-12", name: "Netflix", viaCard: "c1", dueDate: "2026-12-15", amountCents: 5590, payer: "a", shares: { a: 5590 } };
+  it("entra na fatura do mês em que a fatura vence", () => {
+    // vence dia 15/12, depois do fechamento (3) -> fatura de janeiro
+    const f = invoiceFor(card, [], "2027-01", ["a"], {}, [netflix]);
+    expect(f.total).toBe(5590);
+    expect(f.items[0].purchase.fromBill).toBe(true);
+    expect(invoiceFor(card, [], "2026-12", ["a"], {}, [netflix]).total).toBe(0);
+    expect(invoiceMonths(card, [], [netflix])).toEqual(["2027-01"]);
+  });
+  it("conta no limite comprometido e ignora contas de outro cartão ou apagadas", () => {
+    expect(committedLimit(card, [], "2026-12", false, [netflix])).toBe(5590);
+    expect(committedLimit(card, [], "2026-12", false, [{ ...netflix, viaCard: "c2" }, { ...netflix, deletedAt: "x" }])).toBe(0);
+  });
+});

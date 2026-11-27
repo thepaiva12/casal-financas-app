@@ -218,6 +218,7 @@ export function useStoreActions(e, t, n) {
               payer: i.payer,
               split: i.split,
               sources: i.sources ?? null,
+              viaCard: i.viaCard ?? null,
               amountCents: i.amountCents,
               shares: computeShares(i.amountCents, i.payer, i.split, r, n2),
               installmentNumber: o.installmentNumber,
@@ -259,7 +260,7 @@ export function useStoreActions(e, t, n) {
     if (n.serverSynced === false) return;
     for (const card of e.cards ?? []) {
       if (card.deletedAt) continue;
-      const meses = new Set(invoiceMonths(card, e.cardPurchases ?? []));
+      const meses = new Set(invoiceMonths(card, e.cardPurchases ?? [], e.billOccurrences));
       for (const occ of e.billOccurrences)
         if (occ.cardId === card.id && !occ.deletedAt) meses.add(occ.month);
       for (const mes of meses) {
@@ -270,6 +271,7 @@ export function useStoreActions(e, t, n) {
           mes,
           r,
           incomeByMember({ members: r, incomes: e.incomes.filter((i) => i.month === mes) }),
+          e.billOccurrences,
         );
         const occ = e.billOccurrences.find((o) => o.id === id);
         const pagantes = Object.entries(f.shares).filter(([, v]) => v > 0);
@@ -381,7 +383,8 @@ export function useStoreActions(e, t, n) {
         month: t,
         members: r,
         incomes: e.incomes.filter((e) => e.month === t),
-        bills: e.billOccurrences.filter((e) => e.month === t),
+        // contas pagas no cartão não somam aqui: já entram na fatura
+        bills: e.billOccurrences.filter((e) => e.month === t && !e.viaCard),
         expenses: e.expenses
           .filter((e) => e.month === t)
           .map((e) => ({
