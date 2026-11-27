@@ -57,16 +57,24 @@ export function FirebaseStore({ children }) {
       .catch(() => {});
     return onSnapshot(
       e,
+      { includeMetadataChanges: true },
       (e) => {
         let t = e.data();
         if (t) {
-          i({
-            householdId: t.householdId ?? null,
+          // O lar só vale depois que o servidor confirmar a gravação: ao entrar
+          // com convite, a cópia local mostra o lar antes de a pessoa virar
+          // membro lá, e ler cedo demais faz o servidor recusar (tela presa em
+          // "Carregando…").
+          const pendente = e.metadata.hasPendingWrites;
+          i((antes) => ({
+            householdId: pendente
+              ? (antes?.householdId ?? null)
+              : (t.householdId ?? null),
             prefs: {
               ...DEFAULT_PREFS,
               ...t.prefs,
             },
-          });
+          }));
         }
       },
       (e) => u(friendlyError(e)),

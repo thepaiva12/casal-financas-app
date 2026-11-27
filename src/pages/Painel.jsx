@@ -188,8 +188,8 @@ function Donut({ slices, total }) {
     </div>
   );
 }
-function WeeklyPlanView({ plan, available }) {
-  const atual = plan.current;
+function WeeklyPlanView({ plan, available, semEntradas }) {
+  const atual = available > 0 ? plan.current : null;
   return (
     <>
       <p className="text-xs text-ink/55 -mt-2 mb-3">
@@ -199,6 +199,10 @@ function WeeklyPlanView({ plan, available }) {
         <p className="text-sm">
           Sugestão por semana:{" "}
           <Money cents={plan.perWeek} className="font-bold text-lg" />
+        </p>
+      ) : semEntradas ? (
+        <p className="text-sm text-ink/70">
+          Lance as entradas do mês para ver quanto dá para gastar por semana.
         </p>
       ) : (
         <p className="text-sm font-semibold text-[var(--danger-fg)]">
@@ -557,7 +561,11 @@ export function DashboardPage() {
             }
           >
             {plan ? (
-              <WeeklyPlanView plan={plan} available={value.available.couple} />
+              <WeeklyPlanView
+                plan={plan}
+                available={value.available.couple}
+                semEntradas={value.forecast.couple.incomes === 0}
+              />
             ) : (
               <>
             <p className="text-xs text-ink/55 -mt-2 mb-3">

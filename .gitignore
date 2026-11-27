@@ -7,3 +7,4 @@ graphify-out
 .firebaserc
 .env.*
 !.env.example
+!.env.emulador

@@ -149,6 +149,10 @@ Não há servidor próprio nem Cloud Functions.
 | `npm run deploy` | gera e publica site, regras e índices |
 | `npm run deploy:site` | publica só o site |
 | `npm run deploy:regras` | publica só as regras e os índices do Firestore |
+| `npm run emuladores` | liga login e banco locais (emuladores do Firebase) |
+| `npm run dev:emulador` | abre o app usando os emuladores |
+
+**Testar sem criar projeto no Firebase (emuladores):** em um terminal rode `npm run emuladores` (precisa de Java 11 ou mais novo); em outro, `npm run dev:emulador`. O login Google e o banco passam a ser locais, com as mesmas regras de segurança. No login, clique em "Add new account" e invente um e-mail e um nome. Para simular o casal, abra uma segunda janela anônima. O painel dos emuladores fica em http://localhost:4000.
 
 **Estrutura:**
 - `src/pages/`: uma tela por arquivo.

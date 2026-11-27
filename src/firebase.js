@@ -1,7 +1,8 @@
 import { initializeApp } from "firebase/app";
 import { ReCaptchaEnterpriseProvider, initializeAppCheck } from "firebase/app-check";
-import { getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
 import {
+  connectFirestoreEmulator,
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -56,3 +57,9 @@ export const firestoreDb = firebaseApp
       ignoreUndefinedProperties: true,
     })
   : null;
+
+// Modo emulador (npm run dev:emulador): login e banco locais, nada vai para a nuvem
+if (firebaseApp && import.meta.env.VITE_USE_EMULATORS === `true`) {
+  connectAuthEmulator(auth, `http://127.0.0.1:9099`, { disableWarnings: true });
+  connectFirestoreEmulator(firestoreDb, `127.0.0.1`, 8080);
+}
