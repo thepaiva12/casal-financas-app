@@ -51,62 +51,99 @@ Abra o endereço que aparecer, normalmente http://localhost:5173. Sem configura�
 
 ## Publicar a sua versão (cerca de 15 minutos)
 
+> **Usando uma IA (Claude Code, Codex, Cursor…)?** Peça: *"Siga o AGENTS.md e publique este app no meu Firebase"*. O arquivo [AGENTS.md](AGENTS.md) tem o passo a passo exato para a IA. Ela só vai pedir a sua ajuda em duas coisas: entrar com a sua conta Google e ligar o login com Google no site do Firebase.
+
+### O que precisa estar funcionando no final
+
+| # | Item | Onde | Como conferir |
+|---|---|---|---|
+| 1 | Projeto Firebase no plano gratuito (Spark) | console.firebase.google.com | o projeto aparece na lista |
+| 2 | App **Web** registrado no projeto | Configurações do projeto › Seus apps | `npx firebase apps:list WEB` mostra 1 app |
+| 3 | Banco **Firestore** criado (modo produção, região São Paulo) | Firestore Database | `npx firebase firestore:databases:list` mostra `(default)` |
+| 4 | Login com **Google** ativado | Authentication › Método de login | o Google aparece como "Ativado" |
+| 5 | Arquivo **`.env`** preenchido | pasta do projeto | `npm run config:env` cria sozinho |
+| 6 | **Regras e índices** do Firestore publicados | `npm run deploy` | Firestore › Regras mostra o texto do `firestore.rules` |
+| 7 | **Site** publicado | `npm run deploy` | `https://SEU-PROJETO.web.app` abre a tela de login |
+
 Você precisa de:
 - uma conta Google;
-- o [Node.js](https://nodejs.org) 20 ou mais novo.
+- o [Node.js](https://nodejs.org) 20 ou mais novo;
+- o projeto baixado com `git clone` e `npm install` (veja acima).
 
-### 1. Criar o projeto no Firebase
-1. Entre em https://console.firebase.google.com e clique em **Criar projeto**.
-2. Escolha um nome, por exemplo `financas-ana-bruno`. O Google Analytics pode ficar desligado.
-3. Mantenha o plano **Spark (gratuito)**.
+### Caminho A: pelo terminal (recomendado)
 
-### 2. Ligar o login com Google
-Vá em **Authentication › Começar › Google › Ativar**. Escolha o e-mail de suporte e salve.
-
-### 3. Criar o banco de dados
-1. Vá em **Firestore Database › Criar banco de dados**.
-2. Escolha o local **southamerica-east1 (São Paulo)**.
-3. Escolha o **modo de produção**. As regras de segurança do app são enviadas no passo 6.
-
-### 4. Pegar a configuração do app
-1. Abra **Configurações do projeto** (a engrenagem) e vá em **Seus apps**.
-2. Clique no ícone **Web** (`</>`) e registre o app. Não precisa marcar "Hosting" aqui.
-3. Copie os valores de `firebaseConfig`.
-4. Na pasta do projeto, faça uma cópia do arquivo de exemplo:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-5. Abra o `.env` e preencha com os valores copiados:
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
-6. Em `VITE_PUBLIC_URL`, coloque `https://SEU-PROJETO.web.app`, trocando `SEU-PROJETO` pelo ID do projeto.
-
-> Esses valores são públicos (vão no site de qualquer forma). A segurança fica nas **regras do Firestore** (`firestore.rules`): cada lar só enxerga os próprios dados.
-
-### 5. Conectar o projeto pelo terminal
+Troque `meu-casal-financas` por um ID único: só letras minúsculas, números e hífen, de 6 a 30 caracteres. Ele vira o endereço do site: `https://meu-casal-financas.web.app`.
 
 ```bash
+# 1. Entrar com a sua conta Google (abre o navegador)
 npx firebase login
-npx firebase use --add
+
+# 2. Criar o projeto e deixá-lo como o projeto ativo desta pasta
+npx firebase projects:create meu-casal-financas --display-name "Casal Finanças"
+npx firebase use meu-casal-financas
+
+# 3. Registrar o app web
+npx firebase apps:create WEB "Casal Finanças"
+
+# 4. Criar o banco de dados em São Paulo
+npx firebase firestore:databases:create "(default)" --location southamerica-east1
+
+# 5. Gerar o .env com a configuração do app
+npm run config:env
 ```
 
-O primeiro comando abre o navegador para você entrar com a sua conta Google. No segundo, escolha o projeto que você criou e dê um apelido qualquer, por exemplo `default`.
-
-### 6. Publicar
+**6. Ligar o login com Google (só dá para fazer no site):**
+1. Abra `https://console.firebase.google.com/project/meu-casal-financas/authentication/providers`.
+2. Clique em **Começar**, se aparecer.
+3. Clique em **Google › Ativar**, escolha o e-mail de suporte do projeto e clique em **Salvar**.
 
 ```bash
+# 7. Publicar site, regras de segurança e índices
 npm run deploy
 ```
 
-Esse comando gera o site e envia **o site, as regras de segurança e os índices** do Firestore. No final aparece o endereço, algo como `https://SEU-PROJETO.web.app`.
+Pronto: abra `https://meu-casal-financas.web.app`.
 
-### 7. Usar
+### Caminho B: pelo site do Firebase
+
+1. **Projeto:** em https://console.firebase.google.com, clique em **Criar projeto**. O Google Analytics pode ficar desligado. Mantenha o plano **Spark (gratuito)**.
+2. **Login com Google:** em **Authentication › Começar › Google › Ativar**, escolha o e-mail de suporte e salve.
+3. **Banco:** em **Firestore Database › Criar banco de dados**, escolha a região **southamerica-east1 (São Paulo)** e o **modo de produção**. As regras do app são enviadas no passo 6.
+4. **App web:** em **Configurações do projeto › Seus apps**, clique no ícone **Web** (`</>`) e registre o app. Não precisa marcar "Hosting" aqui.
+5. **Conectar a pasta ao projeto e gerar o `.env`:**
+
+   ```bash
+   npx firebase login
+   npx firebase use --add
+   npm run config:env
+   ```
+
+   No `use --add`, escolha o projeto e dê um apelido, por exemplo `default`. Se preferir fazer o `.env` à mão, copie o `.env.example` e preencha com os valores de `firebaseConfig` que aparecem em **Seus apps**.
+6. **Publicar:** rode `npm run deploy`.
+
+> Os valores do `.env` são públicos: vão no site de qualquer forma. A segurança fica nas **regras do Firestore** (`firestore.rules`), que fazem cada lar enxergar só os próprios dados. Por isso o passo de publicar as regras (`npm run deploy`) é obrigatório.
+
+### Conferir se ficou tudo funcionando
+
+1. Abra o endereço do site e clique em **Entrar com Google**. Deve abrir a janela do Google e voltar para o app.
+2. Na tela **"Como você quer ser chamado(a)"**, escreva seu nome e, em **Começar**, dê um nome ao lar.
+3. Lance uma entrada e um gasto. Os valores devem aparecer no painel.
+4. Abra o mesmo endereço em outro aparelho, com a mesma conta. Os dados aparecem lá em tempo real.
+
+### Problemas comuns
+
+| O que aparece | Causa | Como resolver |
+|---|---|---|
+| `auth/configuration-not-found` ou `auth/operation-not-allowed` ao entrar | o login com Google não foi ativado | faça o passo de ativar o Google em Authentication |
+| `auth/unauthorized-domain` | o app está aberto num endereço que não é o `web.app` nem o `firebaseapp.com` (ex.: domínio próprio) | adicione o endereço em **Authentication › Configurações › Domínios autorizados** |
+| Faixa vermelha "O servidor recusou a alteração" | as regras do Firestore não foram publicadas ou estão desatualizadas | rode `npm run deploy:regras` |
+| "Carregando…" sem fim ou erro de banco | o Firestore não foi criado | crie o banco (passo 4 do Caminho A ou passo 3 do Caminho B) |
+| O app abre em **modo demonstração** no site publicado | o `.env` estava vazio quando o site foi gerado | rode `npm run config:env` e depois `npm run deploy` |
+| `npm run config:env` diz que há mais de um app web | o projeto tem vários apps web | rode `npx firebase apps:list WEB` e depois `npm run config:env -- ID_DO_APP` |
+| `projects:create` falha | o ID já existe ou a conta atingiu o limite de projetos | escolha outro ID, ou crie pelo site e use `npx firebase use --add` |
+| O celular continua na versão antiga | cópia guardada do app | feche e abra o app; ele se atualiza sozinho |
+
+### Usar no dia a dia
 1. Abra o endereço no celular e entre com o Google. O app cria o seu lar.
 2. Em **Configurações › Perfil do lar › Adicionar**, gere um convite e mande para o seu par. O convite vale 48 horas.
 3. No celular, use **Adicionar à tela inicial** para instalar o app (Safari no iPhone, Chrome no Android).
@@ -152,6 +189,7 @@ Não há servidor próprio nem Cloud Functions.
 | `npm run deploy` | gera e publica site, regras e índices |
 | `npm run deploy:site` | publica só o site |
 | `npm run deploy:regras` | publica só as regras e os índices do Firestore |
+| `npm run config:env` | gera o `.env` a partir do projeto Firebase ativo |
 | `npm run emuladores` | liga login e banco locais (emuladores do Firebase) |
 | `npm run dev:emulador` | abre o app usando os emuladores |
 
