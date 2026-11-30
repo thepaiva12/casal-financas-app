@@ -24,6 +24,7 @@ import {
 } from "../components/ui";
 import { LimitsSummary, groupKey, spentByCategory } from "../features/limites";
 import { CategoryCard, ReserveCard } from "../features/saude";
+import { findReserveGoal } from "../lib/saude";
 import { CardsSummary } from "../features/cartoesResumo";
 import { GROUP_LABELS, GROUP_ORDER } from "../lib/categorias";
 import { formatMoney } from "../lib/dinheiro";
@@ -364,7 +365,15 @@ export function DashboardPage() {
     prev = numbers(addMonths(month, -1)).forecast.couple,
     spentTotal = cur.bills + cur.expenses,
     prevSpent = prev.bills + prev.expenses;
-  const top = goals[0];
+  const reserva = findReserveGoal(state.goals),
+    topGoals = goals
+      .filter((x) => x.g.id !== reserva?.id)
+      .sort(
+        (a, b) =>
+          b.bal / b.g.targetCents - a.bal / a.g.targetCents ||
+          a.g.targetCents - b.g.targetCents,
+      )
+      .slice(0, 3);
   const pending = numbers(month).pending;
   const prevCash = prev.cash,
     abertas = pending.length;
@@ -501,57 +510,53 @@ export function DashboardPage() {
 
         <CategoryCard />
 
-      </div>
-
-      {/* Coluna 3: meta, cartões e reserva */}
-      <div className="min-w-0 xl:col-span-2 2xl:col-span-1 grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-1 content-start items-start">
         <Panel
           tour="meta"
-          title="Meta em destaque"
+          title="Metas"
           icon={TargetIcon}
           action={
             <Link
               to="/metas"
-              className="text-xs font-semibold text-ink/60 hover:text-ink"
+              className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
             >
-              Todas
+              Ver todas <ChevronRightIcon size={14} />
             </Link>
           }
         >
-          {top ? (
-            <>
-              <p className="font-bold text-lg leading-tight mb-1 flex items-center gap-2">
-                {top.g.name} <MemberTag uid={top.g.owner} />
-              </p>
-              <div className="flex items-center gap-3 mt-3">
-                <div className="flex-1">
-                  <ProgressBar
-                    value={top.bal}
-                    max={top.g.targetCents}
-                    label={top.g.name}
-                  />
-                </div>
-                <span className="num text-sm">
-                  {Math.min(
-                    100,
-                    Math.round((top.bal / top.g.targetCents) * 100),
-                  )}
-                  %
-                </span>
-              </div>
-              <p className="text-xs text-ink/60 mt-2">
-                <Money cents={top.bal} className="text-ink" /> de{` `}
-                <Money cents={top.g.targetCents} />
-              </p>
-            </>
+          {topGoals.length ? (
+            <ul className="space-y-4">
+              {topGoals.map(({ g, bal }) => {
+                const pct = Math.min(100, Math.round((Math.max(bal, 0) / g.targetCents) * 100));
+                return (
+                  <li key={g.id}>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span className="font-semibold truncate">{g.name}</span>
+                        <MemberTag uid={g.owner} />
+                      </span>
+                      <span className="num text-sm font-bold">{pct}%</span>
+                    </div>
+                    <ProgressBar value={bal} max={g.targetCents} label={g.name} />
+                    <p className="text-xs text-ink/60 mt-1">
+                      <Money cents={bal} className="text-ink" /> de <Money cents={g.targetCents} />
+                      {g.targetMonth ? ` · até ${monthLabel(g.targetMonth)}` : ``}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
             <p className="text-sm text-ink/55">Nenhuma meta ativa.</p>
           )}
         </Panel>
 
-        <CardsSummary />
+      </div>
 
+      {/* Coluna 3: reserva e cartões */}
+      <div className="min-w-0 xl:col-span-2 2xl:col-span-1 grid gap-5 md:grid-cols-2 2xl:grid-cols-1 content-start items-start">
         <ReserveCard />
+
+        <CardsSummary />
       </div>
     </div>
     </div>
