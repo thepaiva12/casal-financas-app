@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { X as XIcon } from "lucide-react";
+import { Calendar as CalendarIcon, X as XIcon } from "lucide-react";
 import { useEffect } from "react";
 import { percentChange } from "../lib/calculos";
 import { addMonths, monthLabel } from "../lib/datas";
@@ -17,7 +17,8 @@ export function MonthPicker() {
       >
         ‹
       </button>
-      <span className="px-1 sm:px-2 min-w-[5.5rem] sm:min-w-[7.5rem] text-center text-xs sm:text-sm">
+      <span className="px-1 sm:px-2 min-w-[5.5rem] sm:min-w-[7.5rem] flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold">
+        <CalendarIcon size={15} strokeWidth={2} className="hidden min-[360px]:block shrink-0" />
         {monthLabel(month)}
       </span>
       <button

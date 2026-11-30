@@ -1139,7 +1139,7 @@ export function BillsPage() {
     </button>
     );
   const actionButtons = (occ) => (
-    <span className="flex items-center gap-0.5">
+    <span className="flex items-center gap-1.5 lg:gap-0.5">
       {[
         {
           icon: BellIcon,
@@ -1172,7 +1172,7 @@ export function BillsPage() {
           key={label}
           aria-label={label}
           onClick={onClick}
-          className="size-8 grid place-items-center rounded-xl text-ink/55 hover:text-ink hover:bg-white/80 transition-colors"
+          className="size-9 lg:size-8 grid place-items-center rounded-xl text-ink/60 hover:text-ink hover:bg-white/80 transition-colors max-lg:border max-lg:border-line max-lg:bg-white/70"
         >
           <Icon size={16} strokeWidth={2} />
         </button>
@@ -1291,9 +1291,9 @@ export function BillsPage() {
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
             <select
-              className="field !w-auto !rounded-full !py-1.5 !text-sm"
+              className="field w-full md:!w-auto !rounded-full !py-1.5 !text-sm"
               value={categoryFilter}
               onChange={(ev) => setCategoryFilter(ev.target.value)}
               aria-label="Filtrar por categoria"
@@ -1306,7 +1306,7 @@ export function BillsPage() {
               ))}
             </select>
             <select
-              className="field !w-auto !rounded-full !py-1.5 !text-sm"
+              className="field w-full md:!w-auto !rounded-full !py-1.5 !text-sm"
               value={payerFilter}
               onChange={(ev) => setPayerFilter(ev.target.value)}
               aria-label="Filtrar por responsável"
@@ -1336,7 +1336,7 @@ export function BillsPage() {
                     occ={occ}
                     onOpen={() => setDetailsId(occ.id)}
                   />
-                  <Money cents={occ.amountCents} className="text-sm" />
+                  <Money cents={occ.amountCents} className="text-base font-bold" />
                 </div>
                 <p className="text-xs text-ink/55 mt-0.5">
                   {categoryName(occ.categoryId)} · vence {dueLabel(occ)} ·{" "}

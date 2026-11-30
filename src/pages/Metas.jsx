@@ -64,15 +64,17 @@ function ProgressRing({ pct, size = 64 }) {
   );
 }
 
-function ResumoItem({ icon: Icon, label, cents }) {
+function ResumoItem({ icon: Icon, label, cents, dark = false }) {
   return (
-    <div className="flex items-center gap-3 min-w-0">
-      <span className="size-10 shrink-0 rounded-2xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
+    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <span
+        className={`size-10 sm:size-11 shrink-0 rounded-2xl grid place-items-center ${dark ? `bg-white/12 border border-white/15 text-white` : `bg-[var(--sky)] text-[var(--navy-2)]`}`}
+      >
         <Icon size={20} strokeWidth={2} />
       </span>
       <span className="min-w-0">
-        <span className="block text-xs font-semibold text-ink/55">{label}</span>
-        <Money cents={cents} className="text-base sm:text-xl" />
+        <span className={`block text-xs font-semibold ${dark ? `text-white/75` : `text-ink/55`}`}>{label}</span>
+        <Money cents={cents} className="text-[15px] min-[400px]:text-base sm:text-xl font-bold whitespace-nowrap" />
       </span>
     </div>
   );
@@ -157,22 +159,37 @@ export function GoalsPage() {
 
       <section
         data-tour="metas-soma"
-        className="box-strong p-4 sm:p-5 mb-4 grid grid-cols-2 lg:grid-cols-4 gap-4 items-center"
+        className="mb-4 rounded-[var(--radius)] overflow-hidden shadow-[var(--shadow)] lg:grid lg:grid-cols-[1.1fr_1fr]"
       >
-        <ResumoItem icon={TargetIcon} label="Objetivo total" cents={alvo} />
-        <ResumoItem icon={LayersIcon} label="Guardado" cents={guardado} />
-        <ResumoItem icon={WalletIcon} label="Falta" cents={falta} />
-        <div className="flex items-center gap-3">
-          <span className="relative grid place-items-center">
-            <ProgressRing pct={pct} />
-            <span className="absolute text-sm font-bold num">{pct}%</span>
+        {/* parte escura: objetivo e guardado */}
+        <div className="relative overflow-hidden bg-[var(--navy)] text-white p-4 sm:p-5 grid grid-cols-2 gap-3 items-center">
+          <span
+            aria-hidden="true"
+            className="absolute -right-12 -top-16 size-56 rounded-full opacity-40 blur-2xl"
+            style={{ background: `radial-gradient(circle, var(--navy-2), transparent 70%)` }}
+          />
+          <span className="relative">
+            <ResumoItem icon={TargetIcon} label="Objetivo total" cents={alvo} dark />
           </span>
-          <span>
-            <span className="block text-xs font-semibold text-ink/55">Progresso geral</span>
-            <span className="text-sm font-semibold text-[var(--navy-2)]">
-              {`${items.length} ${items.length === 1 ? `meta` : `metas`}`}
+          <span className="relative">
+            <ResumoItem icon={LayersIcon} label="Guardado" cents={guardado} dark />
+          </span>
+        </div>
+        {/* parte clara: falta e progresso */}
+        <div className="box-strong !rounded-none !border-0 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <ResumoItem icon={WalletIcon} label="Falta" cents={falta} />
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <span className="relative grid place-items-center">
+              <ProgressRing pct={pct} size={58} />
+              <span className="absolute text-sm font-bold num">{pct}%</span>
             </span>
-          </span>
+            <span>
+              <span className="block text-xs font-semibold text-ink/55">Progresso geral</span>
+              <span className="text-sm font-bold">
+                {`${items.length} ${items.length === 1 ? `meta` : `metas`}`}
+              </span>
+            </span>
+          </div>
         </div>
       </section>
 

@@ -1,7 +1,9 @@
 import {
   ChevronRight as ChevronRightIcon,
+  Coins as CoinsIcon,
   Copy as CopyIcon,
   Plus as PlusIcon,
+  WalletCards as WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { ItemDetails } from "../components/DetalhesItem";
@@ -68,13 +70,40 @@ export function IncomesPage() {
           </p>
         </div>
       )}
+      {/* total do mês em destaque, com a parte de cada um */}
+      <section className="relative overflow-hidden rounded-[var(--radius)] p-4 sm:p-5 mb-4 bg-[var(--navy)] text-white shadow-[var(--shadow)] flex items-center gap-3 sm:gap-5">
+        <span
+          aria-hidden="true"
+          className="absolute -right-10 -bottom-16 size-56 rounded-full opacity-40 blur-2xl"
+          style={{ background: `radial-gradient(circle, var(--navy-2), transparent 70%)` }}
+        />
+        <span className="relative size-11 sm:size-12 shrink-0 rounded-2xl grid place-items-center bg-white/12 border border-white/15">
+          <WalletIcon size={22} strokeWidth={1.8} />
+        </span>
+        <span className="relative min-w-0">
+          <span className="block text-xs sm:text-sm text-white/75">Total de entradas</span>
+          <Money cents={value.forecast.couple.incomes} className="text-xl min-[400px]:text-2xl sm:text-3xl font-extrabold tracking-tight" />
+        </span>
+        {members.length > 1 && (
+          <span className="relative ml-auto pl-3 sm:pl-5 border-l border-white/20 text-[11px] sm:text-sm divide-y divide-white/15">
+            {members.map((uid) => (
+              <span key={uid} className="flex items-center justify-between gap-2 sm:gap-4 py-1">
+                <span className="text-white/80 truncate max-w-[4.5rem] sm:max-w-none">
+                  {state.household.memberNames[uid]}
+                </span>
+                <Money cents={value.incomes[uid] ?? 0} className="font-bold whitespace-nowrap" />
+              </span>
+            ))}
+          </span>
+        )}
+      </section>
       <div className="grid md:grid-cols-2 gap-4">
         {members.map((item) => (
-          <section key={item} className="box" data-tour="entradas-pessoa">
-            <div className="flex justify-between items-center p-3 border-b border-line">
+          <section key={item} className="box-strong overflow-hidden" data-tour="entradas-pessoa">
+            <div className="flex justify-between items-center p-3 sm:p-4 border-b border-line">
               <MemberTag uid={item} />
               <button
-                className="btn btn-sm flex items-center gap-1"
+                className="btn btn-sm flex items-center gap-1 !bg-[var(--sky)] !text-[var(--navy-2)] !border-transparent font-semibold"
                 onClick={() => selectedItem2(item)}
               >
                 <PlusIcon size={14} strokeWidth={2.5} />
@@ -87,15 +116,20 @@ export function IncomesPage() {
                 <button
                   key={item2.id}
                   onClick={() => selectedItem6(item2.id)}
-                  className="group w-full flex justify-between items-center p-2 border-b border-line text-sm text-left hover:bg-white/70 cursor-pointer"
+                  className="group w-full flex justify-between items-center gap-3 px-3 sm:px-4 py-2.5 border-b border-line text-sm text-left hover:bg-white/70 cursor-pointer"
                   title="Ver detalhes"
                 >
-                  <span>
-                    <span className="tag mr-1">
-                      {item2.kind === `salary` ? `Salário` : `Freela`}
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="size-10 shrink-0 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
+                      <CoinsIcon size={18} strokeWidth={2} />
                     </span>
-                    <span className="font-semibold text-[var(--navy-2)] underline decoration-dotted decoration-1 underline-offset-4 group-hover:decoration-solid">
-                      {item2.description}
+                    <span className="min-w-0">
+                      <span className="block font-semibold truncate group-hover:underline underline-offset-4">
+                        {item2.description}
+                      </span>
+                      <span className="block text-xs text-ink/55">
+                        {item2.kind === `salary` ? `Salário` : `Freela`}
+                      </span>
                     </span>
                   </span>
                   <span className="flex items-center gap-1 shrink-0">
@@ -108,20 +142,22 @@ export function IncomesPage() {
                   </span>
                 </button>
               ))}
-            <div className="flex justify-between p-3 font-bold">
-              <span>TOTAL</span>
+            <div className="flex justify-between mx-3 sm:mx-4 my-3 px-3 py-2.5 rounded-xl bg-[var(--sky)]/60 font-bold">
+              <span>Total do mês</span>
               <Money cents={value.incomes[item] ?? 0} />
             </div>
-            <div className="px-3 pb-3">
+            <div className="px-3 sm:px-4 pb-3">
               <p className="label">Sobra depois de contas e gastos</p>
               <PersonDetails uid={item} data={value.data} />
             </div>
           </section>
         ))}
       </div>
-      <div className="box-strong p-3 mt-4 flex justify-between">
-        <span className="font-bold">TOTAL DO CASAL</span>
-        <Money cents={value.forecast.couple.incomes} />
+      <div className="rounded-[var(--radius)] p-4 mt-4 flex justify-between items-center bg-[var(--sky)] border border-line">
+        <span className="font-bold text-lg">
+          {members.length > 1 ? `Total do casal` : `Total`}
+        </span>
+        <Money cents={value.forecast.couple.incomes} className="text-xl font-extrabold text-[var(--navy-2)]" />
       </div>
       {selectedItem && (
         <IncomeForm uid={selectedItem} onClose={() => selectedItem2(null)} />

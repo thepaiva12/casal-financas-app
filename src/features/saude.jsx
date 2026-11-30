@@ -75,7 +75,20 @@ export function ReserveCard() {
   }
 
   return (
-    <Cartao icon={ShieldCheckIcon} title="Reserva de emergência" tour="reserva">
+    <Cartao
+      icon={ShieldCheckIcon}
+      title="Reserva de emergência"
+      tour="reserva"
+      action={
+        meta && custo > 0 ? (
+          <span
+            className={`tag !text-xs !leading-6 !px-3 ${r.level === `critico` || r.level === `baixo` ? `tag-danger` : `tag-ok`}`}
+          >
+            {r.months.toLocaleString(`pt-BR`)} {r.months === 1 ? `mês` : `meses`}
+          </span>
+        ) : null
+      }
+    >
       {custo <= 0 ? (
         <p className="text-sm text-ink/60">
           Cadastre as contas do mês para calcular quanto guardar.
@@ -93,7 +106,7 @@ export function ReserveCard() {
         </>
       ) : (
         <>
-          <p className="text-3xl font-bold tracking-tight">
+          <p className="hidden md:block text-3xl font-bold tracking-tight">
             {r.months.toLocaleString(`pt-BR`)}{" "}
             <span className="text-base font-semibold text-ink/60">
               {r.months === 1 ? `mês` : `meses`} de custo fixo
@@ -175,15 +188,15 @@ export function CategoryCard() {
       {total <= 0 ? (
         <p className="text-sm text-ink/60">Nada lançado em contas ou gastos neste mês.</p>
       ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-          <Donut slices={grupos} total={total} />
-          <ul className="space-y-3 flex-1 min-w-0 w-full">
+        <div className="flex items-center gap-3 sm:gap-6">
+          <Donut slices={grupos} total={total} className="size-24 min-[400px]:size-32 sm:size-44" />
+          <ul className="space-y-2.5 sm:space-y-3 flex-1 min-w-0 sm:border-l sm:border-line sm:pl-6">
             {grupos.map((g) => (
-              <li key={g.key} className="flex items-center gap-2 text-sm">
-                <span className="size-3 rounded-full shrink-0" style={{ background: g.color }} />
+              <li key={g.key} className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                <span className="size-2.5 sm:size-3 rounded-full shrink-0" style={{ background: g.color }} />
                 <span className="flex-1 min-w-0 font-semibold truncate">{g.label}</span>
-                <Money cents={g.cents} className="text-sm" />
-                <span className="text-xs text-ink/50 w-10 text-right num">
+                <Money cents={g.cents} className="text-xs sm:text-sm whitespace-nowrap" />
+                <span className="hidden min-[400px]:inline text-[10px] sm:text-xs text-ink/50 w-7 sm:w-10 text-right num">
                   {Math.round((g.cents / total) * 100)}%
                 </span>
               </li>

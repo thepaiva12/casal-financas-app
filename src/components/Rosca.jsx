@@ -1,12 +1,12 @@
 import { Money } from "./ui";
 
 // Gráfico de rosca: fatias com a cor de cada grupo e o total no meio
-export function Donut({ slices, total, label = `Total` }) {
+export function Donut({ slices, total, label = `Total`, className = `size-44` }) {
   const R = 52,
     C = 2 * Math.PI * R;
   let acc = 0;
   return (
-    <div className="relative size-44 shrink-0">
+    <div className={`relative shrink-0 ${className}`}>
       <svg viewBox="0 0 140 140" className="size-full -rotate-90">
         <circle
           cx="70"
@@ -39,8 +39,8 @@ export function Donut({ slices, total, label = `Total` }) {
           })}
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
-        <Money cents={total} className="text-base" />
-        <span className="text-[11px] text-ink/55 font-semibold">{label}</span>
+        <Money cents={total} className="text-[11px] min-[400px]:text-sm sm:text-base" />
+        <span className="text-[10px] sm:text-[11px] text-ink/55 font-semibold">{label}</span>
       </div>
     </div>
   );

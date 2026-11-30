@@ -240,17 +240,16 @@ function useHiddenValues() {
 // Número do mês com variação em relação ao mês anterior
 function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }) {
   return (
-    // celular: uma linha por número (ícone, nome, valor e variação); telas maiores: cartão
-    <div className="box-strong p-3 sm:p-4 min-w-0 flex items-center gap-3 sm:block">
-      <span className="size-9 shrink-0 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] sm:mb-2">
-        <Icon size={18} strokeWidth={2} />
+    <div className="box-strong p-2.5 sm:p-4 min-w-0">
+      <span className="size-8 sm:size-9 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] mb-2">
+        <Icon size={17} strokeWidth={2} />
       </span>
-      <span className="block text-xs font-semibold text-ink/55 flex-1 sm:flex-none">{label}</span>
-      <span className="block num font-bold text-base sm:text-lg whitespace-nowrap">
+      <span className="block text-[11px] sm:text-xs font-semibold text-ink/55">{label}</span>
+      <span className="block num font-bold text-[13px] min-[400px]:text-sm sm:text-lg whitespace-nowrap tracking-tight">
         {hidden ? `R$ ••••` : formatMoney(cents)}
       </span>
       {!hidden && (
-        <span className="block sm:mt-1">
+        <span className="block mt-1">
           <ChangeBadge prev={prev} cur={cents} goodWhenUp={goodWhenUp} />
         </span>
       )}
@@ -383,15 +382,24 @@ export function DashboardPage() {
       <BillsAlert />
     <div className="grid gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
       {/* Coluna 1: saldo, orçamento e lançamentos */}
-      <div className="space-y-5 min-w-0">
-        <section className="box-strong p-5" data-tour="kpis">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-ink/60">
+      <div className="contents xl:block xl:space-y-5 min-w-0">
+        <section
+          data-tour="kpis"
+          className="order-1 xl:order-none relative overflow-hidden box-strong p-5 max-md:!bg-[var(--navy)] max-md:!border-transparent max-md:text-white"
+        >
+          {/* brilho decorativo do cartão escuro (só no celular) */}
+          <span
+            aria-hidden="true"
+            className="md:hidden absolute -right-16 -top-10 size-64 rounded-full opacity-40 blur-2xl"
+            style={{ background: `radial-gradient(circle, var(--navy-2), transparent 70%)` }}
+          />
+          <div className="relative flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-ink/60 max-md:text-white/80">
               {cur.cash < 0 ? `Faltando no mês` : `Saldo disponível`}
             </span>
             <button
               type="button"
-              className="btn !p-1.5"
+              className="btn !p-1.5 max-md:!bg-white/10 max-md:!border-white/15 max-md:!text-white"
               onClick={toggleHidden}
               aria-label={hidden ? `Mostrar valores` : `Esconder valores`}
               title={hidden ? `Mostrar valores` : `Esconder valores`}
@@ -400,28 +408,35 @@ export function DashboardPage() {
             </button>
           </div>
           <p
-            className={`num text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-3 ${cur.cash < 0 ? `text-[var(--danger-fg)]` : ``}`}
+            className={`relative num text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-3 ${cur.cash < 0 ? `text-[var(--danger-fg)] max-md:text-[#ffb4bd]` : ``}`}
           >
             {hidden ? `R$ ••••` : formatMoney(cur.cash)}
           </p>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-ink/60 mb-5">
-            {!hidden && <ChangeBadge prev={prevCash} cur={cur.cash} goodWhenUp />}
+          <div className="relative flex flex-wrap items-center gap-2 text-xs text-ink/60 max-md:text-white/75 mb-5">
+            {!hidden && (
+              <span className="rounded-full font-bold max-md:bg-white max-md:text-[var(--ok-fg)] max-md:px-2 max-md:py-0.5">
+                <ChangeBadge prev={prevCash} cur={cur.cash} goodWhenUp />
+              </span>
+            )}
             <span>em relação a {monthLabel(addMonths(month, -1))}</span>
             <span className="w-full">
               {`Entradas − contas − gastos · `}
               {abertas ? `${abertas} ${abertas === 1 ? `conta` : `contas`} em aberto` : `contas em dia`}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="relative grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="btn btn-ink flex items-center justify-center gap-1.5"
+              className="btn btn-ink flex items-center justify-center gap-1.5 whitespace-nowrap max-md:![background:#fff] max-md:!text-[var(--navy)] max-md:!shadow-none"
               onClick={openNewExpense}
             >
               <PlusIcon size={16} strokeWidth={2.5} />
               Lançar gasto
             </button>
-            <Link to="/contas" className="btn flex items-center justify-center gap-1.5">
+            <Link
+              to="/contas"
+              className="btn flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!bg-white/10 max-md:!border-white/25 max-md:!text-white max-md:!shadow-none"
+            >
               <ReceiptIcon size={16} />
               Ver contas
             </Link>
@@ -432,11 +447,11 @@ export function DashboardPage() {
           tour="orcamento"
           title={plan ? `Orçamento semanal` : `Orçamento do mês`}
           icon={CalendarDaysIcon}
-          className={
+          className={`order-6 xl:order-none ${
             (plan ? plan.current?.over : value7)
               ? `ring-2 ring-[var(--danger-fg)]/40`
               : ``
-          }
+          }`}
         >
           {plan ? (
             <WeeklyPlanView
@@ -497,21 +512,26 @@ export function DashboardPage() {
         </Panel>
 
 
-        <LimitsSummary month={month} />
+        <div className="order-8 xl:order-none min-w-0">
+          <LimitsSummary month={month} />
+        </div>
       </div>
 
-      {/* Coluna 2: números do mês, categorias, regra e fluxo */}
-      <div className="space-y-5 min-w-0">
-        <section data-tour="numeros" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Coluna 2: números do mês, categorias e metas */}
+      <div className="contents xl:block xl:space-y-5 min-w-0">
+        <section data-tour="numeros" className="order-2 xl:order-none grid grid-cols-3 gap-2 sm:gap-3">
           <MiniStat icon={ArrowDownLeftIcon} label="Entradas" cents={cur.incomes} prev={prev.incomes} goodWhenUp hidden={hidden} />
           <MiniStat icon={ReceiptIcon} label="Contas" cents={cur.bills} prev={prev.bills} hidden={hidden} />
           <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />
         </section>
 
 
-        <CategoryCard />
+        <div className="order-3 xl:order-none min-w-0">
+          <CategoryCard />
+        </div>
 
         <Panel
+          className="order-4 xl:order-none"
           tour="meta"
           title="Metas"
           icon={TargetIcon}
@@ -554,10 +574,14 @@ export function DashboardPage() {
       </div>
 
       {/* Coluna 3: reserva e cartões */}
-      <div className="min-w-0 xl:col-span-2 2xl:col-span-1 grid gap-5 md:grid-cols-2 2xl:grid-cols-1 content-start items-start">
-        <ReserveCard />
+      <div className="contents xl:grid min-w-0 xl:col-span-2 2xl:col-span-1 gap-5 xl:grid-cols-2 2xl:grid-cols-1 content-start items-start">
+        <div className="order-5 xl:order-none min-w-0">
+          <ReserveCard />
+        </div>
 
-        <CardsSummary />
+        <div className="order-7 xl:order-none min-w-0">
+          <CardsSummary />
+        </div>
       </div>
     </div>
     </div>
