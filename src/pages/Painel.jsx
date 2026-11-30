@@ -20,7 +20,6 @@ import {
   Money,
   PageHeader,
   ProgressBar,
-  SegmentedControl,
   SummaryCard,
 } from "../components/ui";
 import { LimitsSummary, groupKey, spentByCategory } from "../features/limites";
@@ -39,7 +38,6 @@ import {
   monthLabel,
   monthOf,
   today,
-  weeksOfMonth,
 } from "../lib/datas";
 import { useMonth } from "../store/mes";
 import { openNewExpense } from "../lib/celular";
@@ -309,13 +307,13 @@ function BillsAlert() {
 export function DashboardPage() {
   const [hidden, toggleHidden] = useHiddenValues();
   let { month } = useMonth(),
-    { state, members, setPrefs } = useStore(),
+    { state, members } = useStore(),
     value = useMonthData(month),
     numbers = useMonthNumbers(),
     value2 = today(),
     value3 = monthOf(value2) === month,
-    value4 = state.prefs.weeklySplit,
-    value5 = weeksOfMonth(month).length,
+    // orçamento sempre dividido pelas semanas do mês
+    value4 = true,
     items = value.data.expenses.filter(
       (item) => !item.deletedAt && !item.fundedByGoal,
     ),
@@ -486,27 +484,6 @@ export function DashboardPage() {
               ))}
             </div>
           )}
-          <div className="mt-4">
-            <SegmentedControl
-              label="Dividir por semanas"
-              value={value4 ? `week` : `month`}
-              onChange={(item) =>
-                setPrefs({
-                  weeklySplit: item === `week`,
-                })
-              }
-              options={[
-                {
-                  value: `week`,
-                  label: `${value5} semanas`,
-                },
-                {
-                  value: `month`,
-                  label: `Mês inteiro`,
-                },
-              ]}
-            />
-          </div>
         </Panel>
 
 
