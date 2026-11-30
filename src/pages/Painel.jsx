@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   ArrowDownLeft as ArrowDownLeftIcon,
   ArrowUpRight as ArrowUpRightIcon,
+  BellRing as BellRingIcon,
   CalendarDays as CalendarDaysIcon,
   Eye as EyeIcon,
   EyeOff as EyeOffIcon,
   PieChart as PieChartIcon,
   Plus as PlusIcon,
   ChevronRight as ChevronRightIcon,
-  List as ListIcon,
   PiggyBank as PiggyBankIcon,
   Receipt as ReceiptIcon,
   Target as TargetIcon,
@@ -43,12 +43,7 @@ import {
 } from "../lib/datas";
 import { useMonth } from "../store/mes";
 import { openNewExpense } from "../lib/celular";
-import { PayBillDialog } from "./Contas";
 import { useMonthData, useStore } from "../store/store";
-const shortDate = (iso) =>
-  iso
-    ? `${Number(iso.slice(8, 10))} ${monthLabel(iso.slice(0, 7)).slice(0, 3).toLowerCase()}`
-    : ``;
 function StatCard({ icon: Icon, label, cents, highlight }) {
   return (
     <div
@@ -263,84 +258,51 @@ function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }
   );
 }
 
-// Contas do mês ainda não pagas, por vencimento, com botão de pagar
-const diasAte = (iso, hoje) =>
-  Math.round(
-    (Date.UTC(...iso.split(`-`).map((n, i) => (i === 1 ? n - 1 : +n))) -
-      Date.UTC(...hoje.split(`-`).map((n, i) => (i === 1 ? n - 1 : +n)))) /
-      864e5,
-  );
-function quando(dias) {
-  if (dias < 0) return { texto: dias === -1 ? `Atrasada 1 dia` : `Atrasada ${-dias} dias`, tom: `tag-danger` };
-  if (dias === 0) return { texto: `Vence hoje`, tom: `tag-danger` };
-  if (dias === 1) return { texto: `Amanhã`, tom: `tag-selected` };
-  if (dias <= 7) return { texto: `Em ${dias} dias`, tom: `tag-selected` };
-  return { texto: `Em ${dias} dias`, tom: `` };
-}
-function NextBills({ month }) {
+// Aviso de contas atrasadas / vencendo hoje (só do mês atual). Clique abre Contas filtrada.
+function BillsAlert() {
   const { state } = useStore(),
-    [pagando, setPagando] = useState(null),
+    { setMonth } = useMonth(),
+    navigate = useNavigate(),
     hoje = today(),
-    abertas = state.billOccurrences
-      .filter((o) => o.month === month && !o.deletedAt && !o.viaCard && o.status === `pending`)
-      .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
-    total = abertas.reduce((t, o) => t + o.amountCents, 0),
-    mostrar = abertas.slice(0, 6);
+    mes = monthOf(hoje),
+    abertas = state.billOccurrences.filter(
+      (o) => o.month === mes && !o.deletedAt && !o.viaCard && o.status === `pending`,
+    ),
+    atrasadas = abertas.filter((o) => o.dueDate < hoje),
+    deHoje = abertas.filter((o) => o.dueDate === hoje),
+    soma = (l) => l.reduce((t, o) => t + o.amountCents, 0),
+    plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  if (!atrasadas.length && !deHoje.length) return null;
+  const abrir = () => {
+    setMonth(mes);
+    navigate(`/contas?filtro=${atrasadas.length ? `late` : `due`}`);
+  };
   return (
-    <Panel
-      title="Próximas contas"
-      icon={ReceiptIcon}
-      action={
-        <Link
-          to="/contas"
-          className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
-        >
-          Ver todas <ChevronRightIcon size={14} />
-        </Link>
-      }
+    <button
+      type="button"
+      onClick={abrir}
+      className="danger w-full rounded-[var(--radius)] p-4 flex items-center gap-3 text-left transition hover:-translate-y-0.5 hover:shadow-lg"
     >
-      {abertas.length === 0 ? (
-        <p className="text-sm text-ink/60">Tudo pago em {monthLabel(month)}. 🎉</p>
-      ) : (
-        <>
-          <ul className="divide-y divide-line">
-            {mostrar.map((o) => {
-              const q = quando(diasAte(o.dueDate, hoje));
-              return (
-                <li key={o.id} className="flex items-center gap-3 py-2.5 first:pt-0">
-                  <span className={`tag ${q.tom} w-28 text-center shrink-0 hidden sm:inline-block`}>{q.texto}</span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-sm truncate">{o.name}</span>
-                    <span className="flex items-center gap-1.5 text-xs text-ink/55">
-                      <span className="sm:hidden">{q.texto} ·</span>
-                      vence {o.dueDate.slice(8)}/{o.dueDate.slice(5, 7)}
-                      <MemberTag uid={o.payer} />
-                    </span>
-                  </span>
-                  <Money cents={o.amountCents} className="text-sm whitespace-nowrap" />
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => setPagando(o)}
-                    aria-label={`Pagar ${o.name}`}
-                  >
-                    Pagar
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="text-sm mt-3 pt-3 border-t border-line flex justify-between gap-2">
-            <span className="text-ink/60">
-              {`Faltam pagar: ${abertas.length} ${abertas.length === 1 ? `conta` : `contas`}`}
-              {abertas.length > mostrar.length ? ` (mostrando ${mostrar.length})` : ``}
-            </span>
-            <Money cents={total} />
-          </p>
-        </>
-      )}
-      {pagando && <PayBillDialog occ={pagando} onClose={() => setPagando(null)} />}
-    </Panel>
+      <span className="size-11 shrink-0 rounded-2xl grid place-items-center bg-white/60">
+        <BellRingIcon size={22} strokeWidth={2} />
+      </span>
+      <span className="flex-1 min-w-0">
+        {deHoje.length > 0 && (
+          <span className="block font-bold">
+            {plural(deHoje.length, `conta vencendo hoje`, `contas vencendo hoje`)} ·{" "}
+            <Money cents={soma(deHoje)} />
+          </span>
+        )}
+        {atrasadas.length > 0 && (
+          <span className={`block ${deHoje.length ? `text-sm font-semibold` : `font-bold`}`}>
+            {plural(atrasadas.length, `conta atrasada`, `contas atrasadas`)} ·{" "}
+            <Money cents={soma(atrasadas)} />
+          </span>
+        )}
+        <span className="block text-xs opacity-80">Toque para ver e pagar</span>
+      </span>
+      <ChevronRightIcon size={20} />
+    </button>
   );
 }
 
@@ -404,47 +366,13 @@ export function DashboardPage() {
     prev = numbers(addMonths(month, -1)).forecast.couple,
     spentTotal = cur.bills + cur.expenses,
     prevSpent = prev.bills + prev.expenses;
-  const recent = [
-    ...value.data.expenses
-      .filter((item) => !item.deletedAt)
-      .map((item) => ({
-        id: `e-${item.id}`,
-        icon: ArrowUpRightIcon,
-        title: item.description,
-        sub:
-          state.categories.find((item2) => item2.id === item.categoryId)
-            ?.name ?? `Gasto`,
-        date: item.date,
-        cents: -item.amountCents,
-      })),
-    ...value.data.incomes
-      .filter((item) => !item.deletedAt)
-      .map((item) => ({
-        id: `i-${item.id}`,
-        icon: ArrowDownLeftIcon,
-        title: `${item.description} · ${state.household.memberNames[item.uid] ?? ``}`,
-        sub: `Entrada`,
-        date: item.date,
-        cents: item.amountCents,
-      })),
-    ...value.data.bills
-      .filter((item) => !item.deletedAt && item.status === `paid`)
-      .map((item) => ({
-        id: `b-${item.id}`,
-        icon: ReceiptIcon,
-        title: item.name,
-        sub: `Conta paga`,
-        date: (item.paidAt ?? item.dueDate ?? ``).slice(0, 10),
-        cents: -item.amountCents,
-      })),
-  ]
-    .sort((date, date2) => (date2.date ?? ``).localeCompare(date.date ?? ``))
-    .slice(0, 5);
   const top = goals[0];
   const pending = numbers(month).pending;
   const prevCash = prev.cash,
     abertas = pending.length;
   return (
+    <div className="space-y-5">
+      <BillsAlert />
     <div className="grid gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
       {/* Coluna 1: saldo, orçamento e lançamentos */}
       <div className="space-y-5 min-w-0">
@@ -581,55 +509,6 @@ export function DashboardPage() {
           </div>
         </Panel>
 
-        <Panel
-          title="Últimos lançamentos"
-          icon={ListIcon}
-          action={
-            <Link
-              to="/atividade"
-              className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
-            >
-              Ver todos <ChevronRightIcon size={14} />
-            </Link>
-          }
-        >
-          <ul className="divide-y divide-line">
-            {recent.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
-              >
-                <span className="size-10 shrink-0 rounded-2xl grid place-items-center bg-white/70 border border-line">
-                  <item.icon size={18} strokeWidth={2} />
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block font-semibold text-sm truncate">
-                    {item.title}
-                  </span>
-                  <span className="block text-xs text-ink/55">
-                    {item.sub}
-                    {item.date ? ` · ${shortDate(item.date)}` : ``}
-                  </span>
-                </span>
-                <span
-                  className="num text-sm whitespace-nowrap"
-                  style={{
-                    color:
-                      item.cents < 0 ? `var(--danger-fg)` : `var(--ok-fg)`,
-                  }}
-                >
-                  {item.cents < 0 ? `− ` : `+ `}
-                  {formatMoney(Math.abs(item.cents))}
-                </span>
-              </li>
-            ))}
-            {recent.length === 0 && (
-              <li className="text-sm text-ink/55">
-                Nenhum lançamento em {monthLabel(month)}.
-              </li>
-            )}
-          </ul>
-        </Panel>
 
         <LimitsSummary month={month} />
       </div>
@@ -645,7 +524,6 @@ export function DashboardPage() {
 
         <RuleCard />
 
-        <NextBills month={month} />
       </div>
 
       {/* Coluna 3: meta, cartões e reserva */}
@@ -698,6 +576,7 @@ export function DashboardPage() {
 
         <ReserveCard />
       </div>
+    </div>
     </div>
   );
 }

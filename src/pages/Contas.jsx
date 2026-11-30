@@ -1027,7 +1027,10 @@ export function BillsPage() {
   const [editing, setEditing] = useState(null);
   const [copyOpen, setCopyOpen] = useState(false);
   const [detailsId, setDetailsId] = useState(null);
-  const [tab, setTab] = useState(`all`);
+  const [tab, setTab] = useState(() => {
+    const f = new URLSearchParams(location.search).get(`filtro`);
+    return STATUS_TABS.some((t) => t.key === f) ? f : `all`;
+  });
   const [search, setSearch] = useState(``);
   const [categoryFilter, setCategoryFilter] = useState(``);
   const [payerFilter, setPayerFilter] = useState(``);
