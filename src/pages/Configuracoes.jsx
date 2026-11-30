@@ -40,7 +40,6 @@ import {
   GROUP_ORDER,
 } from "../lib/categorias";
 import { MEMBER_COLORS, memberColor } from "../lib/cores";
-import { exitDemo, isDemoMode } from "../lib/demo";
 import { formatMoney } from "../lib/dinheiro";
 import { createInvite } from "../lib/firestore";
 import { DEFAULT_PREFS } from "../store/padroes";
@@ -638,41 +637,6 @@ export function SettingsPage() {
                   <LogOutIcon size={14} strokeWidth={2.5} />
                   Sair
                 </button>
-              </div>
-            </SettingsCard>
-          )}
-          {extras.mode === `demo` && (
-            <SettingsCard
-              icon={UserRoundIcon}
-              title={isDemoMode() ? `Modo de teste` : `Modo demonstração`}
-              subtitle="Os dados ficam só neste navegador."
-            >
-              <p className="text-sm mb-3 flex items-center gap-2">
-                Usando como <MemberTag uid={state.me} />
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <button className="btn btn-sm" onClick={extras.switchUser}>
-                  {`Usar como `}
-                  {
-                    state.household.memberNames[
-                      members.find((item2) => item2 !== state.me)
-                    ]
-                  }
-                </button>
-                <button
-                  className="btn btn-sm"
-                  onClick={() =>
-                    confirm(`Apagar tudo e voltar aos dados de exemplo?`) &&
-                    extras.resetDemo?.()
-                  }
-                >
-                  Restaurar dados de exemplo
-                </button>
-                {isDemoMode() && (
-                  <button className="btn btn-sm btn-ink" onClick={exitDemo}>
-                    Sair do modo de teste
-                  </button>
-                )}
               </div>
             </SettingsCard>
           )}

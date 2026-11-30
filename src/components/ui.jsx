@@ -40,12 +40,23 @@ export function Money({ cents, className = `` }) {
 }
 export function MemberTag({ uid }) {
   let { members } = useStore(),
-    value = useMemberName()(uid);
-  return uid === `both` ? (
-    <span className="tag tag-both">
-      <span>{value}</span>
-    </span>
-  ) : (
+    nome = useMemberName(),
+    value = nome(uid);
+  if (uid === `both`) {
+    // "Os dois": bolinhas com a inicial e a cor de cada pessoa + os nomes
+    const [a, b] = members,
+      inicial = (u) => (nome(u) || `?`).trim().charAt(0).toUpperCase();
+    return (
+      <span className="tag tag-both" title="Os dois">
+        <span className="tag-both-dots" aria-hidden="true">
+          <span className="fill-a">{inicial(a)}</span>
+          {b && <span className="fill-b">{inicial(b)}</span>}
+        </span>
+        <span>{b ? `${nome(a)} + ${nome(b)}` : nome(a)}</span>
+      </span>
+    );
+  }
+  return (
     <span className={`tag ${uid === members[0] ? `tag-a` : `tag-b`}`}>
       {value}
     </span>

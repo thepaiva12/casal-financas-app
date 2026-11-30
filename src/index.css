@@ -238,14 +238,31 @@ body {
     color: var(--accent-fg);
   }
   .tag-both {
-    background: var(--hatch);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.125rem 0.6rem 0.125rem 0.15rem;
+    font-size: 0.75rem;
     color: var(--navy);
-    border-color: transparent;
   }
-  .tag-both > span {
-    background: rgb(255 255 255 / 0.85);
+  .tag-both-dots {
+    display: inline-flex;
+  }
+  .tag-both-dots > span {
+    display: grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
     border-radius: 999px;
-    padding: 0 4px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--a-fg);
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+  .tag-both-dots > span + span {
+    margin-left: -0.25rem;
+    color: var(--b-fg);
   }
   .tag-dashed {
     border-style: dashed;

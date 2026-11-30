@@ -42,7 +42,6 @@ Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cad
 - **Visual:**
   - tema Azul, Rosa, Preto ou Lilás, que cada pessoa escolhe para si;
   - layout para celular e computador;
-  - modo demonstração com tutorial guiado.
 
 ![Contas](docs/contas.png)
 
@@ -55,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Abra o endereço que aparecer, normalmente http://localhost:5173. Sem configuração do Firebase, o app abre no **modo demonstração**: os dados de exemplo ficam só no navegador e nada vai para a nuvem.
+Abra o endereço que aparecer, normalmente http://localhost:5173. Sem configuração do Firebase, o app mostra a tela **“Falta configurar o Firebase”**: siga os passos abaixo para criar o `.env`.
 
 ## Publicar a sua versão (cerca de 15 minutos)
 
@@ -146,7 +145,7 @@ Pronto: abra `https://meu-casal-financas.web.app`.
 | `auth/unauthorized-domain` | o app está aberto num endereço que não é o `web.app` nem o `firebaseapp.com` (ex.: domínio próprio) | adicione o endereço em **Authentication › Configurações › Domínios autorizados** |
 | Faixa vermelha "O servidor recusou a alteração" | as regras do Firestore não foram publicadas ou estão desatualizadas | rode `npm run deploy:regras` |
 | "Carregando…" sem fim ou erro de banco | o Firestore não foi criado | crie o banco (passo 4 do Caminho A ou passo 3 do Caminho B) |
-| O app abre em **modo demonstração** no site publicado | o `.env` estava vazio quando o site foi gerado | rode `npm run config:env` e depois `npm run deploy` |
+| O site publicado mostra **“Falta configurar o Firebase”** | o `.env` estava vazio quando o site foi gerado | rode `npm run config:env` e depois `npm run deploy` |
 | `npm run config:env` diz que há mais de um app web | o projeto tem vários apps web | rode `npx firebase apps:list WEB` e depois `npm run config:env -- ID_DO_APP` |
 | `projects:create` falha | o ID já existe ou a conta atingiu o limite de projetos | escolha outro ID, ou crie pelo site e use `npx firebase use --add` |
 | O celular continua na versão antiga | cópia guardada do app | feche e abra o app; ele se atualiza sozinho |
@@ -191,7 +190,7 @@ Não há servidor próprio nem Cloud Functions.
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | abre o app local; acrescente `/teste` no endereço para o modo demonstração |
+| `npm run dev` | abre o app local (precisa do `.env` com o Firebase) |
 | `npm test` | testes dos cálculos (vitest) |
 | `npm run build` | gera o site em `dist/` |
 | `npm run deploy` | gera e publica site, regras e índices |
@@ -205,7 +204,7 @@ Não há servidor próprio nem Cloud Functions.
 
 **Estrutura:**
 - `src/pages/`: uma tela por arquivo.
-- `src/store/`: estado, seja Firebase ou modo demonstração.
+- `src/store/`: estado (dados do Firebase) e mês.
 - `src/lib/`: regras puras de cálculo, datas, dinheiro e Firestore.
 - `src/features/`: avisos, limites, extrato e copiar mês.
 - `src/components/ui.jsx`: as peças reutilizadas.

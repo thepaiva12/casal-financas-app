@@ -24,15 +24,13 @@ import {
   useLocation,
 } from "react-router";
 import { QuickSearch } from "./components/BuscaRapida";
-import { ConnectionBanner, DemoBanner } from "./components/StatusConexao";
+import { ConnectionBanner } from "./components/StatusConexao";
 import { Assinatura, MonthPicker } from "./components/ui";
 import { NoticesBell } from "./features/avisos";
 import { ExpenseForm, ExpensesPage } from "./pages/Gastos";
 import { DashboardPage } from "./pages/Painel";
 import { DesktopNotice, MobileHome } from "./pages/InicioCelular";
 import { OPEN_NEW_EXPENSE, PHONE_ROUTES, useIsPhone } from "./lib/celular";
-import { Tutorial } from "./components/Tutorial";
-import { exitDemo, isDemoMode } from "./lib/demo";
 import { MonthProvider } from "./store/mes";
 import { StoreProvider } from "./store/StoreProvider";
 import { useStore } from "./store/store";
@@ -170,10 +168,9 @@ export function Layout() {
       }),
     myName = state.household.memberNames?.[state.me] ?? ``,
     leave = () => {
-      if (extras?.mode !== `live`) return exitDemo();
       if (confirm(`Sair da sua conta neste aparelho?`)) extras.signOut();
     },
-    leaveLabel = extras?.mode === `live` ? `Sair da conta` : `Sair do teste`,
+    leaveLabel = `Sair da conta`,
     photo = extras?.photoURL,
     // rótulos somem deslizando quando o menu fecha
     hideWhenCollapsed = `overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${collapsed ? `max-w-0 opacity-0` : `max-w-48 opacity-100`}`,
@@ -299,7 +296,6 @@ export function Layout() {
           </span>
         </header>
         <ConnectionBanner />
-        <DemoBanner />
         <main className="flex-1 px-4 md:px-8 py-6 pb-32 md:pb-10 max-w-[1600px] w-full mx-auto">
           <Suspense
             fallback={
@@ -374,7 +370,6 @@ export function Layout() {
         ))}
       </nav>
       {t && <ExpenseForm onClose={() => n(false)} />}
-      {isDemoMode() && <Tutorial />}
     </div>
   );
 }

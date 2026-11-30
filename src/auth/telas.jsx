@@ -87,16 +87,6 @@ export function LoginScreen() {
         <button className="btn btn-ink w-full mb-3 py-3" onClick={value}>
           Entrar com Google
         </button>
-        <button
-          className="btn w-full mb-3 py-3"
-          onClick={() => location.assign(`/teste`)}
-        >
-          Ver demonstração
-        </button>
-        <p className="text-xs text-ink/50 mb-1">
-          A demonstração usa dados de exemplo, não precisa de conta e tem um
-          tutorial rápido.
-        </p>
         <p className="text-[10px] text-ink/40 mb-1">
           Protegido pelo reCAPTCHA. Valem a{" "}
           <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">

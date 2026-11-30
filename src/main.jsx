@@ -2,10 +2,15 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { THEME_KEYS } from "./lib/cores";
-import { enableDemoFromUrl } from "./lib/demo";
 
 import "./index.css";
-enableDemoFromUrl();
+// O modo de teste foi removido: limpa o que ele deixou no aparelho
+try {
+  localStorage.removeItem(`casal-financas-teste`);
+  localStorage.removeItem(`casal-financas-demo-v1`);
+} catch {}
+if (location.pathname === `/teste` || location.pathname === `/demo`)
+  history.replaceState(null, ``, `/`);
 
 try {
   const salvo = localStorage.getItem(`casal-financas-theme`);
