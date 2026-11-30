@@ -141,6 +141,8 @@ function MonthBars({ month, numbers }) {
 }
 function WeeklyPlanView({ plan, available, semEntradas }) {
   const atual = available > 0 ? plan.current : null;
+  // no celular aparece só uma semana: a atual (ou a primeira, em outro mês)
+  const naTelaPequena = plan.weeks.find((w) => w.current) ?? plan.weeks[0];
   return (
     <>
       <p className="text-xs text-ink/55 -mt-2 mb-3">
@@ -189,10 +191,11 @@ function WeeklyPlanView({ plan, available, semEntradas }) {
         {plan.weeks.map((w) => (
           <li
             key={w.index}
-            className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1 ${w.current ? `bg-[var(--navy)]/8 font-semibold` : ``}`}
+            className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1 ${w.current ? `bg-[var(--navy)]/8 font-semibold` : ``} ${w.index === naTelaPequena?.index ? `` : `max-md:hidden`}`}
           >
             <span className="text-xs text-ink/70">
-              Semana {w.index}{" "}
+              Semana {w.index}
+              <span className="md:hidden text-ink/45"> de {plan.weeks.length}</span>{" "}
               <span className="text-ink/45">
                 · dias {w.firstDay}–{w.lastDay}
               </span>
