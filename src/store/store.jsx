@@ -188,6 +188,7 @@ export function useStoreActions(e, t, n) {
       // Só cria cobranças com dados do servidor: a cópia local pode estar
       // desatualizada e as cobranças já existirem (o servidor recusaria).
       if (n.serverSynced === false) return;
+      const atualizar = o; // dentro do laço, "o" é a cobrança do mês
       let n2 = incomeByMember({
         members: r,
         incomes: e.incomes.filter((e) => e.month === t),
@@ -196,6 +197,8 @@ export function useStoreActions(e, t, n) {
         if (i.deletedAt) continue;
         let o = occurrenceForMonth(i, t),
           s = `${i.id}_${t}`;
+        // mês em que a conta foi excluída "só neste mês" e já saiu da lixeira
+        if ((i.skipMonths ?? []).includes(t)) continue;
         // quem paga saiu do lar? não dá para dividir: pula em vez de quebrar a tela
         if (i.payer !== `both` && !r.includes(i.payer)) continue;
         if (
@@ -230,29 +233,54 @@ export function useStoreActions(e, t, n) {
               clonedFrom: null,
             },
             s,
-            { silent: true },
+            {
+              silent: true,
+              // recusado (ex.: a cobrança deste mês já existiu e foi apagada):
+              // a conta passa a pular este mês, para não tentar de novo a cada abertura
+              onError: (err) => {
+                if (err?.code !== `permission-denied`) return;
+                const meses = new Set(i.skipMonths ?? []);
+                if (meses.has(t)) return;
+                meses.add(t);
+                atualizar(`bills`, i.id, { skipMonths: [...meses].sort() });
+              },
+            },
           );
         }
       }
     },
-    [a, r, e.bills, e.billOccurrences, e.incomes, n.serverSynced],
+    [a, o, r, e.bills, e.billOccurrences, e.incomes, n.serverSynced],
   );
+  // Divisão "por renda": acompanha as entradas do mês. Só com dados do servidor,
+  // nunca em conta já paga e uma tentativa por valor (senão regrava sem parar).
+  const triedIncomeSplit = useRef(new Set());
   useEffect(() => {
+    if (n.serverSynced === false) return;
     for (let t of e.billOccurrences) {
-      if (t.deletedAt || t.payer !== `both` || t.split?.mode !== `income`)
+      if (
+        t.deletedAt ||
+        t.status === `paid` ||
+        t.payer !== `both` ||
+        t.split?.mode !== `income`
+      )
         continue;
       let n = incomeByMember({
           members: r,
           incomes: e.incomes.filter((e) => e.month === t.month),
         }),
         i = computeShares(t.amountCents, `both`, t.split, r, n);
-      if (JSON.stringify(i) !== JSON.stringify(t.shares)) {
+      const chave = `${t.id}:${JSON.stringify(i)}`;
+      if (
+        JSON.stringify(i) !== JSON.stringify(t.shares) &&
+        !triedIncomeSplit.current.has(chave)
+      ) {
+        triedIncomeSplit.current.add(chave);
         o(`billOccurrences`, t.id, {
           shares: i,
         });
       }
     }
-  }, [e.incomes, e.billOccurrences, r, o]);
+  }, [e.incomes, e.billOccurrences, r, o, n.serverSynced]);
   // Fatura do cartão = uma conta do mês, criada e atualizada sozinha a partir
   // das compras (só com dados do servidor, e uma tentativa por valor)
   const triedInvoices = useRef(new Set());
@@ -363,6 +391,7 @@ export function useStoreActions(e, t, n) {
   useEffect(() => {
     if (n.serverSynced === false) return;
     let limite = Date.now() - 30 * DAY_MS;
+    const pular = new Map();
     for (let r of Object.keys(ENTITY_BY_COLLECTION))
       for (let i of e[r]) {
         let k = `${r}/${i.id}`;
@@ -372,10 +401,25 @@ export function useStoreActions(e, t, n) {
           !triedHardDelete.current.has(k)
         ) {
           triedHardDelete.current.add(k);
+          if (r === `billOccurrences` && i.billId) {
+            const conta = e.bills.find((b) => b.id === i.billId && !b.deletedAt);
+            if (conta && occurrenceForMonth(conta, i.month)) {
+              const meses = pular.get(conta.id) ?? new Set(conta.skipMonths ?? []);
+              meses.add(i.month);
+              pular.set(conta.id, meses);
+            }
+          }
           t.hardDelete(r, i.id);
         }
       }
-  }, [e, t, n.serverSynced]);
+    // a conta recorrente lembra os meses excluídos, para o mês não voltar
+    for (const [id, meses] of pular) {
+      const conta = e.bills.find((b) => b.id === id);
+      const novos = [...meses].sort();
+      if (JSON.stringify(novos) !== JSON.stringify([...(conta.skipMonths ?? [])].sort()))
+        o(`bills`, id, { skipMonths: novos });
+    }
+  }, [e, t, n.serverSynced, o]);
   const setHouseholdName = useCallback(
     (nome) => t.setHouseholdName?.(nome),
     [t],

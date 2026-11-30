@@ -95,7 +95,7 @@ export function CardsSummary({ compact = false }) {
       )}
       <Link
         to="/cartoes"
-        className={`mt-3 items-center justify-center gap-1 text-sm font-semibold text-[var(--navy-2)] py-1 ${compact ? `hidden md:flex` : `flex`}`}
+        className={`mt-3 items-center justify-center gap-1 text-sm font-semibold text-[var(--navy-2)] py-1 flex`}
       >
         {cartoes.length ? `Ver compras e faturas` : `Cadastrar cartão`} <ChevronRightIcon size={16} />
       </Link>

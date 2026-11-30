@@ -35,3 +35,22 @@ describe("metas não mexem no caixa", () => {
     expect(t.cash).toBe(6000);
   });
 });
+
+import { planCopy } from "../src/features/copiarMes";
+describe("copiar mês no modo substituir", () => {
+  it("não apaga a fatura do cartão do mês de destino", () => {
+    const occ = (id, extra = {}) => ({ id, billId: id.split(`_`)[0], month: `2026-12`, name: id, amountCents: 1000, payer: `a`, split: null, shares: { a: 1000 }, dueDate: `2026-12-10`, status: `pending`, ...extra });
+    const r = planCopy({
+      members: [`a`],
+      to: `2026-12`,
+      mode: `replace`,
+      include: { incomes: false, bills: true },
+      sourceIncomes: [],
+      targetIncomes: [],
+      bills: [],
+      sourceOccurrences: [occ(`luz_2026-11`, { month: `2026-11`, dueDate: `2026-11-10` })],
+      targetOccurrences: [occ(`velha_2026-12`), occ(`fatura_c1_2026-12`, { billId: null, cardId: `c1`, status: `paid` })],
+    });
+    expect(r.removeOccurrences).toEqual([`velha_2026-12`]);
+  });
+});

@@ -112,8 +112,8 @@ export function IncomesPage() {
               <span>TOTAL</span>
               <Money cents={value.incomes[item] ?? 0} />
             </div>
-            <div className="px-3 pb-3 hidden md:block">
-              <p className="label">Sobra depois de contas, gastos e metas</p>
+            <div className="px-3 pb-3">
+              <p className="label">Sobra depois de contas e gastos</p>
               <PersonDetails uid={item} data={value.data} />
             </div>
           </section>

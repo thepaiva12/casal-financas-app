@@ -208,7 +208,7 @@ export function GoalsPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div data-tour="metas-lista" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => {
           let saldo = value4(item.id),
             p = pctDe(saldo, item.targetCents),

@@ -21,6 +21,3 @@ export function useIsPhone() {
 export const OPEN_NEW_EXPENSE = `abrir-novo-gasto`;
 export const openNewExpense = () =>
   window.dispatchEvent(new Event(OPEN_NEW_EXPENSE));
-
-// Telas que existem no celular; as outras são para computador/tablet
-export const PHONE_ROUTES = [`/`, `/contas`, `/entradas`, `/gastos`];

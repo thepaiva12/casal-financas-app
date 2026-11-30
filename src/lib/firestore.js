@@ -92,7 +92,11 @@ export function createRemoteApi(e, t, n) {
         updatedAt: serverTimestamp(),
       });
       c.set(a(n), o(n));
-      s(c, `criar ${e}/${id}`, opts.silent);
+      if (gravacoesPausadas) return;
+      c.commit().catch((err) => {
+        opts.onError?.(err);
+        fail(`criar ${e}/${id}`, opts.silent)(err);
+      });
     },
     update(e, n, c, l) {
       let u = writeBatch(r),

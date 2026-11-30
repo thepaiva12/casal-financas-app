@@ -122,7 +122,8 @@ export function planCopy(item) {
     }
     if (mode === `replace`) {
       details.removeOccurrences = activeOnly(item.targetOccurrences)
-        .filter((item2) => !value3.has(item2.id))
+        // fatura do cartão é automática: "substituir" não apaga (paga sumiria)
+        .filter((item2) => !item2.cardId && !value3.has(item2.id))
         .map((item2) => item2.id);
     }
   }

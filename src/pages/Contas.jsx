@@ -1196,7 +1196,7 @@ export function BillsPage() {
           data-tour="contas-acoes"
           className="flex flex-wrap items-center gap-2 w-full md:w-auto"
         >
-          <label className="glass rounded-full hidden md:flex items-center gap-2 px-4 py-2.5 w-full md:w-64 shadow-[var(--shadow-sm)]">
+          <label className="glass rounded-full flex items-center gap-2 px-4 py-2.5 w-full md:w-64 shadow-[var(--shadow-sm)]">
             <SearchIcon size={16} className="text-ink/45 shrink-0" />
             <input
               value={search}
@@ -1207,7 +1207,7 @@ export function BillsPage() {
             />
           </label>
           <button
-            className="btn flex-1 md:flex-none !hidden md:!inline-flex"
+            className="btn flex-1 md:flex-none"
             onClick={() => setCopyOpen(true)}
           >
             <CopyIcon size={16} strokeWidth={2} /> Clonar mês
@@ -1223,7 +1223,7 @@ export function BillsPage() {
 
       <section
         data-tour="contas-resumo"
-        className="hidden md:grid grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1.45fr] gap-3"
+        className="grid grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1.45fr] gap-3"
       >
         <StatTile
           icon={ReceiptIcon}
@@ -1291,7 +1291,7 @@ export function BillsPage() {
               </button>
             ))}
           </div>
-          <div className="hidden md:flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <select
               className="field !w-auto !rounded-full !py-1.5 !text-sm"
               value={categoryFilter}

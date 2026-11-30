@@ -7,6 +7,8 @@ import {
   CreditCard as CreditCardIcon,
   FileText as FileTextIcon,
   LayoutDashboard as LayoutDashboardIcon,
+  GraduationCap as GraduationCapIcon,
+  Menu as MenuIcon,
   LogOut as LogOutIcon,
   House as HouseIcon,
   PiggyBank as PiggyBankIcon,
@@ -25,12 +27,12 @@ import {
 } from "react-router";
 import { QuickSearch } from "./components/BuscaRapida";
 import { ConnectionBanner } from "./components/StatusConexao";
-import { Assinatura, MonthPicker } from "./components/ui";
+import { OPEN_TUTORIAL, Tutorial } from "./components/Tutorial";
+import { Assinatura, Modal, MonthPicker } from "./components/ui";
 import { NoticesBell } from "./features/avisos";
 import { ExpenseForm, ExpensesPage } from "./pages/Gastos";
 import { DashboardPage } from "./pages/Painel";
-import { DesktopNotice, MobileHome } from "./pages/InicioCelular";
-import { OPEN_NEW_EXPENSE, PHONE_ROUTES, useIsPhone } from "./lib/celular";
+import { OPEN_NEW_EXPENSE } from "./lib/celular";
 import { MonthProvider } from "./store/mes";
 import { StoreProvider } from "./store/StoreProvider";
 import { useStore } from "./store/store";
@@ -147,7 +149,7 @@ function Avatar({ src, name, className = `` }) {
 }
 
 export function Layout() {
-  const phone = useIsPhone();
+  const [maisAberto, setMaisAberto] = useState(false);
   const sozinho = useStore().members.length === 1;
   const { pathname } = useLocation();
   let { state, extras } = useStore(),
@@ -244,6 +246,16 @@ export function Layout() {
               <span className={hideWhenCollapsed}>{label}</span>
             </NavLink>
           ))}
+          <button
+            type="button"
+            data-tour="menu-tutorial"
+            className={a({ isActive: false })}
+            onClick={() => window.dispatchEvent(new Event(OPEN_TUTORIAL))}
+            title={collapsed ? `Tutorial` : undefined}
+          >
+            <GraduationCapIcon size={18} strokeWidth={2} className="shrink-0" />
+            <span className={hideWhenCollapsed}>Tutorial</span>
+          </button>
         </nav>
         <button
           data-tour="novo-gasto"
@@ -261,16 +273,8 @@ export function Layout() {
       </aside>
       <div className="flex flex-col min-w-0">
         <header className="flex items-center justify-between gap-3 px-4 md:px-8 pt-4 md:pt-7 pb-2">
-          <span className="md:hidden flex items-center gap-1.5">
+          <span className="md:hidden">
             <Avatar src={photo} name={myName} className="size-9 shrink-0" />
-            <button
-              onClick={leave}
-              aria-label={leaveLabel}
-              title={leaveLabel}
-              className="size-9 rounded-full grid place-items-center glass shadow-[var(--shadow-sm)] text-ink/55 active:scale-95 transition-transform"
-            >
-              <LogOutIcon size={16} strokeWidth={2} />
-            </button>
           </span>
           <span className="hidden md:block min-w-0">
             <span className="block text-2xl font-bold tracking-tight truncate">
@@ -284,12 +288,10 @@ export function Layout() {
           </span>
           <span className="flex items-center gap-1.5 sm:gap-2">
             {/* no celular fica só o mês: sino e busca são da versão completa */}
-            <span data-tour="avisos" className="hidden md:block">
+            <span data-tour="avisos">
               <NoticesBell />
             </span>
-            <span className="hidden md:contents">
-              <QuickSearch pages={NAV_ITEMS} onNewExpense={() => n(true)} />
-            </span>
+            <QuickSearch pages={NAV_ITEMS} onNewExpense={() => n(true)} />
             <span data-tour="mes">
               <MonthPicker />
             </span>
@@ -304,13 +306,10 @@ export function Layout() {
               </p>
             }
           >
-            {phone && !PHONE_ROUTES.includes(pathname) && (
-              <DesktopNotice className="mb-4" />
-            )}
             <Routes>
               <Route
                 path="/"
-                element={phone ? <MobileHome /> : <DashboardPage />}
+                element={<DashboardPage />}
               />
               <Route path="/contas" element={<BillsPage />} />
               <Route path="/entradas" element={<IncomesPage />} />
@@ -353,23 +352,71 @@ export function Layout() {
         >
           <PlusIcon size={26} strokeWidth={3} />
         </button>
-        {[
-          { to: `/entradas`, label: `Entradas`, icon: ArrowDownLeftIcon },
-          { to: `/gastos`, label: `Gastos`, icon: ReceiptIcon },
-        ].map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${isActive ? `text-ink` : `text-ink/45`}`
-            }
-          >
-            <Icon size={20} strokeWidth={2} />
-            {label}
-          </NavLink>
-        ))}
+        <NavLink
+          to="/gastos"
+          className={({ isActive }) =>
+            `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${isActive ? `text-ink` : `text-ink/45`}`
+          }
+        >
+          <ReceiptIcon size={20} strokeWidth={2} />
+          Gastos
+        </NavLink>
+        <button
+          type="button"
+          data-tour="menu-mais"
+          onClick={() => setMaisAberto(true)}
+          className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${![`/`, `/contas`, `/gastos`].includes(pathname) ? `text-ink` : `text-ink/45`}`}
+        >
+          <MenuIcon size={20} strokeWidth={2} />
+          Mais
+        </button>
       </nav>
+      {maisAberto && (
+        <Modal title={state.household.name} onClose={() => setMaisAberto(false)}>
+          <nav className="grid grid-cols-3 gap-2" aria-label="Todas as telas">
+            {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === `/`}
+                onClick={() => setMaisAberto(false)}
+                className={({ isActive }) =>
+                  `box !rounded-2xl flex flex-col items-center justify-center gap-1.5 py-4 text-xs font-semibold text-center ${isActive ? `ring-2 ring-[var(--navy-2)]` : ``}`
+                }
+              >
+                <Icon size={22} strokeWidth={2} />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            <button
+              type="button"
+              data-tour="menu-tutorial-mobile"
+              className="btn flex items-center justify-center gap-1.5"
+              onClick={() => {
+                setMaisAberto(false);
+                window.dispatchEvent(new Event(OPEN_TUTORIAL));
+              }}
+            >
+              <GraduationCapIcon size={16} /> Tutorial
+            </button>
+            <button
+              type="button"
+              className="btn flex items-center justify-center gap-1.5 text-[var(--danger-fg)]"
+              onClick={() => {
+                setMaisAberto(false);
+                leave();
+              }}
+            >
+              <LogOutIcon size={16} /> {leaveLabel}
+            </button>
+          </div>
+          <Assinatura className="text-center mt-4" />
+        </Modal>
+      )}
       {t && <ExpenseForm onClose={() => n(false)} />}
+      <Tutorial />
     </div>
   );
 }

@@ -501,7 +501,7 @@ export function DashboardPage() {
 
       {/* Coluna 2: números do mês, categorias, regra e fluxo */}
       <div className="space-y-5 min-w-0">
-        <section className="grid grid-cols-3 gap-3">
+        <section data-tour="numeros" className="grid grid-cols-3 gap-3">
           <MiniStat icon={ArrowDownLeftIcon} label="Entradas" cents={cur.incomes} prev={prev.incomes} goodWhenUp hidden={hidden} />
           <MiniStat icon={ReceiptIcon} label="Contas" cents={cur.bills} prev={prev.bills} hidden={hidden} />
           <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />

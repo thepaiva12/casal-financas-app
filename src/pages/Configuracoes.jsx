@@ -541,6 +541,7 @@ export function SettingsPage() {
       <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-5 items-start">
         <div className="space-y-5 min-w-0">
           <SettingsCard
+            tour="config-lar"
             icon={UsersIcon}
             title="Perfil do lar"
             subtitle={
@@ -692,7 +693,7 @@ export function InvitePartner({ create }) {
       )}
       {selectedItem && (
         <>
-          <p className="label mb-1">Código (vale 48 horas, uso único)</p>
+          <p className="label mb-1">Código (vale 47 horas, uso único)</p>
           <p className="num text-2xl box p-2 text-center mb-2 select-all">
             {selectedItem}
           </p>
