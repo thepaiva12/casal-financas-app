@@ -3,12 +3,14 @@ import { Link } from "react-router";
 import { Money } from "../components/ui";
 import { Donut } from "../components/Rosca";
 
-// Cor de cada parte da regra (segue o tema)
-const COR_PARTE = {
-  needs: `var(--navy-2)`,
-  wants: `color-mix(in srgb, var(--navy-2) 45%, white)`,
-  future: `var(--glow)`,
-  giving: `color-mix(in srgb, var(--glow) 50%, var(--navy))`,
+// Cor de cada grupo de categoria (segue o tema)
+const COR_GRUPO = {
+  essential: `var(--navy-2)`,
+  "non-essential": `color-mix(in srgb, var(--navy-2) 45%, white)`,
+  debt: `color-mix(in srgb, var(--navy) 30%, white)`,
+  daily: `var(--glow)`,
+  investment: `var(--navy)`,
+  giving: `color-mix(in srgb, var(--glow) 55%, var(--navy))`,
 };
 import { goalBalance } from "../lib/calculos";
 import { monthOf, today } from "../lib/datas";
@@ -16,13 +18,11 @@ import {
   emergencyReserve,
   findReserveGoal,
   fixedMonthlyCost,
-  BUDGET_RULES,
-  budgetRule,
 } from "../lib/saude";
 import { useMonth } from "../store/mes";
-import { DEFAULT_PREFS } from "../store/padroes";
 import { useMonthData, useStore } from "../store/store";
 import { groupKey, spentByCategory } from "./limites";
+import { GROUP_LABELS, GROUP_ORDER } from "../lib/categorias";
 
 const NIVEL = {
   critico: { texto: `Crítico: menos de 1 mês guardado`, cor: `text-[var(--danger-fg)]` },
@@ -143,12 +143,10 @@ export function ReserveCard() {
   );
 }
 
-// Regra 50/30/20 sobre as entradas do mês
-export function RuleCard() {
+// Gastos do mês por grupo de categoria (contas + gastos)
+export function CategoryCard() {
   const { state } = useStore();
   const { month } = useMonth();
-  const v = useMonthData(month);
-  const entradas = v.forecast.couple.incomes;
   const porCategoria = spentByCategory(
     [
       ...state.billOccurrences.filter((o) => o.month === month),
@@ -156,81 +154,42 @@ export function RuleCard() {
     ],
     state.categories,
   );
-  const grupos = Object.fromEntries(
-    [`essential`, `debt`, `non-essential`, `daily`, `investment`, `giving`].map((g) => [
-      g,
-      porCategoria.get(groupKey(g)) ?? 0,
-    ]),
-  );
-  const chave = BUDGET_RULES[state.prefs?.budgetRule]
-    ? state.prefs.budgetRule
-    : DEFAULT_PREFS.budgetRule;
-  const regra = BUDGET_RULES[chave];
-  // metas não entram (como no caixa): Futuro = só o que foi gasto em investimento
-  const partes = budgetRule(entradas, grupos, 0, chave);
-  const totalGasto = partes.reduce((t, p) => t + p.cents, 0);
+  const grupos = GROUP_ORDER.map((g) => ({
+    key: g,
+    label: GROUP_LABELS[g],
+    cents: porCategoria.get(groupKey(g)) ?? 0,
+    color: COR_GRUPO[g],
+  })).filter((g) => g.cents > 0);
+  const total = grupos.reduce((t, g) => t + g.cents, 0);
   return (
     <Cartao
       icon={PieChartIcon}
-      title={`Gastos do mês · ${regra.nome}`}
-      tour="regra"
+      title="Gastos por categoria"
+      tour="categorias"
       action={
         <Link to="/analise" className="btn btn-sm">
           Análise
         </Link>
       }
     >
-      {entradas <= 0 ? (
-        <p className="text-sm text-ink/60">
-          Lance as entradas do mês para ver a divisão.
-        </p>
+      {total <= 0 ? (
+        <p className="text-sm text-ink/60">Nada lançado em contas ou gastos neste mês.</p>
       ) : (
-        <>
-          <p className="text-xs text-ink/55 -mt-1 mb-4">
-            Das entradas do mês: {regra.resumo}.
-          </p>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-            <Donut
-              slices={partes.map((p) => ({ key: p.key, cents: p.cents, color: COR_PARTE[p.key] }))}
-              total={totalGasto}
-            />
-            <div className="space-y-3.5 flex-1 min-w-0 w-full">
-              {partes.map((p) => (
-                <div key={p.key}>
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="flex items-center gap-2 font-semibold min-w-0">
-                      <span className="size-3 rounded-full shrink-0" style={{ background: COR_PARTE[p.key] }} />
-                      <span className="truncate">{p.label}</span>
-                    </span>
-                    <span className="whitespace-nowrap">
-                      <Money cents={p.cents} className="text-sm" />{" "}
-                      <b className={p.ok ? `text-[var(--ok-fg)]` : `text-[var(--danger-fg)]`}>{p.pct}%</b>
-                      <span className="text-ink/45 text-xs">
-                        {" "}/ {p.max ? `até` : `mín.`} {p.ideal}%
-                      </span>
-                    </span>
-                  </div>
-                  <div className="relative mt-1.5">
-                    <div className={`bar ${p.ok ? `` : `bar-over`}`}>
-                      <div style={{ width: `${Math.min(100, p.pct)}%` }} />
-                    </div>
-                    <span
-                      className="absolute -top-1 h-4 border-l-2 border-dashed border-ink/40"
-                      style={{ left: `${p.ideal}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-ink/50 mt-1 flex justify-between gap-2">
-                    <span>
-                      {p.max ? `máx. ` : `mín. `}
-                      <Money cents={p.idealCents} />
-                    </span>
-                    <span className="truncate">{p.legenda}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+          <Donut slices={grupos} total={total} />
+          <ul className="space-y-3 flex-1 min-w-0 w-full">
+            {grupos.map((g) => (
+              <li key={g.key} className="flex items-center gap-2 text-sm">
+                <span className="size-3 rounded-full shrink-0" style={{ background: g.color }} />
+                <span className="flex-1 min-w-0 font-semibold truncate">{g.label}</span>
+                <Money cents={g.cents} className="text-sm" />
+                <span className="text-xs text-ink/50 w-10 text-right num">
+                  {Math.round((g.cents / total) * 100)}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Cartao>
   );

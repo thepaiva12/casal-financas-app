@@ -17,7 +17,6 @@ import {
   Layers as LayersIcon,
   LogOut as LogOutIcon,
   Palette as PaletteIcon,
-  PieChart as PieChartIcon,
   Pencil as PencilIcon,
   Plug as PlugIcon,
   Plus as PlusIcon,
@@ -42,7 +41,6 @@ import {
 import { MEMBER_COLORS, memberColor } from "../lib/cores";
 import { formatMoney } from "../lib/dinheiro";
 import { createInvite } from "../lib/firestore";
-import { DEFAULT_PREFS } from "../store/padroes";
 import { useMemberName, useStore } from "../store/store";
 const CATEGORY_ICONS = {
   calendar: CalendarIcon,
@@ -640,31 +638,6 @@ export function SettingsPage() {
               </div>
             </SettingsCard>
           )}
-
-          <SettingsCard
-            icon={PieChartIcon}
-            title="Regra do orçamento"
-            subtitle="Como o Painel e a Análise avaliam o uso das entradas do mês."
-          >
-            <SegmentedControl
-              label="Regra do orçamento"
-              value={
-                [`503020`, `50202010`].includes(state.prefs?.budgetRule)
-                  ? state.prefs.budgetRule
-                  : DEFAULT_PREFS.budgetRule
-              }
-              onChange={(v) => setPrefs({ budgetRule: v })}
-              options={[
-                { value: `50202010`, label: `50/20/20/10` },
-                { value: `503020`, label: `50/30/20` },
-              ]}
-            />
-            <p className="text-xs text-ink/60 mt-2">
-              {(state.prefs?.budgetRule ?? DEFAULT_PREFS.budgetRule) === `503020`
-                ? `Necessidades até 50%, desejos até 30% e futuro (investimento, dízimos e metas) pelo menos 20%.`
-                : `Necessidades até 50%, desejos até 20%, futuro pelo menos 20% e dízimos e ofertas 10%.`}
-            </p>
-          </SettingsCard>
 
           <ExportData />
 
