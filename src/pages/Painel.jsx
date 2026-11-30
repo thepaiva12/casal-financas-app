@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import {
   ArrowDownLeft as ArrowDownLeftIcon,
   ArrowUpRight as ArrowUpRightIcon,
-  BarChart3 as BarChart3Icon,
   CalendarDays as CalendarDaysIcon,
   Eye as EyeIcon,
   EyeOff as EyeOffIcon,
@@ -44,6 +43,7 @@ import {
 } from "../lib/datas";
 import { useMonth } from "../store/mes";
 import { openNewExpense } from "../lib/celular";
+import { PayBillDialog } from "./Contas";
 import { useMonthData, useStore } from "../store/store";
 const shortDate = (iso) =>
   iso
@@ -263,47 +263,84 @@ function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }
   );
 }
 
-// Entradas e saídas dos últimos 6 meses, lado a lado
-function FlowBars({ month, numbers }) {
-  const rows = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5)).map((m) => {
-    const v = numbers(m).forecast.couple;
-    return { m, inc: v.incomes, out: v.bills + v.expenses };
-  });
-  const max = Math.max(1, ...rows.flatMap((r) => [r.inc, r.out]));
+// Contas do mês ainda não pagas, por vencimento, com botão de pagar
+const diasAte = (iso, hoje) =>
+  Math.round(
+    (Date.UTC(...iso.split(`-`).map((n, i) => (i === 1 ? n - 1 : +n))) -
+      Date.UTC(...hoje.split(`-`).map((n, i) => (i === 1 ? n - 1 : +n)))) /
+      864e5,
+  );
+function quando(dias) {
+  if (dias < 0) return { texto: dias === -1 ? `Atrasada 1 dia` : `Atrasada ${-dias} dias`, tom: `tag-danger` };
+  if (dias === 0) return { texto: `Vence hoje`, tom: `tag-danger` };
+  if (dias === 1) return { texto: `Amanhã`, tom: `tag-selected` };
+  if (dias <= 7) return { texto: `Em ${dias} dias`, tom: `tag-selected` };
+  return { texto: `Em ${dias} dias`, tom: `` };
+}
+function NextBills({ month }) {
+  const { state } = useStore(),
+    [pagando, setPagando] = useState(null),
+    hoje = today(),
+    abertas = state.billOccurrences
+      .filter((o) => o.month === month && !o.deletedAt && !o.viaCard && o.status === `pending`)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+    total = abertas.reduce((t, o) => t + o.amountCents, 0),
+    mostrar = abertas.slice(0, 6);
   return (
-    <div>
-      <div className="flex items-end gap-3 h-40" aria-hidden="true">
-        {rows.map((r) => (
-          <div key={r.m} className="flex-1 h-full flex items-end justify-center gap-1" title={monthLabel(r.m)}>
-            <div
-              className="w-1/2 max-w-5 rounded-t-lg"
-              style={{ height: `${Math.max(3, (r.inc / max) * 100)}%`, background: `var(--navy-2)`, opacity: r.m === month ? 1 : 0.75 }}
-            />
-            <div
-              className="w-1/2 max-w-5 rounded-t-lg"
-              style={{ height: `${Math.max(3, (r.out / max) * 100)}%`, background: `color-mix(in srgb, var(--navy-2) 35%, white)` }}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="flex gap-3 mt-2">
-        {rows.map((r) => (
-          <span
-            key={r.m}
-            className={`flex-1 text-center text-[11px] font-semibold ${r.m === month ? `text-ink` : `text-ink/45`}`}
-          >
-            {monthLabel(r.m).slice(0, 3)}
-          </span>
-        ))}
-      </div>
-      <ul className="sr-only">
-        {rows.map((r) => (
-          <li key={r.m}>
-            {monthLabel(r.m)}: entradas {r.inc / 100} reais, saídas {r.out / 100} reais
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Panel
+      title="Próximas contas"
+      icon={ReceiptIcon}
+      action={
+        <Link
+          to="/contas"
+          className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
+        >
+          Ver todas <ChevronRightIcon size={14} />
+        </Link>
+      }
+    >
+      {abertas.length === 0 ? (
+        <p className="text-sm text-ink/60">Tudo pago em {monthLabel(month)}. 🎉</p>
+      ) : (
+        <>
+          <ul className="divide-y divide-line">
+            {mostrar.map((o) => {
+              const q = quando(diasAte(o.dueDate, hoje));
+              return (
+                <li key={o.id} className="flex items-center gap-3 py-2.5 first:pt-0">
+                  <span className={`tag ${q.tom} w-28 text-center shrink-0 hidden sm:inline-block`}>{q.texto}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-sm truncate">{o.name}</span>
+                    <span className="flex items-center gap-1.5 text-xs text-ink/55">
+                      <span className="sm:hidden">{q.texto} ·</span>
+                      vence {o.dueDate.slice(8)}/{o.dueDate.slice(5, 7)}
+                      <MemberTag uid={o.payer} />
+                    </span>
+                  </span>
+                  <Money cents={o.amountCents} className="text-sm whitespace-nowrap" />
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setPagando(o)}
+                    aria-label={`Pagar ${o.name}`}
+                  >
+                    Pagar
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-sm mt-3 pt-3 border-t border-line flex justify-between gap-2">
+            <span className="text-ink/60">
+              {`Faltam pagar: ${abertas.length} ${abertas.length === 1 ? `conta` : `contas`}`}
+              {abertas.length > mostrar.length ? ` (mostrando ${mostrar.length})` : ``}
+            </span>
+            <Money cents={total} />
+          </p>
+        </>
+      )}
+      {pagando && <PayBillDialog occ={pagando} onClose={() => setPagando(null)} />}
+    </Panel>
   );
 }
 
@@ -608,22 +645,7 @@ export function DashboardPage() {
 
         <RuleCard />
 
-        <Panel
-          title="Fluxo do mês"
-          icon={BarChart3Icon}
-          action={
-            <span className="flex items-center gap-3 text-[11px] font-semibold text-ink/60">
-              <span className="flex items-center gap-1">
-                <span className="size-2.5 rounded-full bg-[var(--navy-2)]" /> Entradas
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="size-2.5 rounded-full" style={{ background: `color-mix(in srgb, var(--navy-2) 35%, white)` }} /> Saídas
-              </span>
-            </span>
-          }
-        >
-          <FlowBars month={month} numbers={numbers} />
-        </Panel>
+        <NextBills month={month} />
       </div>
 
       {/* Coluna 3: meta, cartões e reserva */}
