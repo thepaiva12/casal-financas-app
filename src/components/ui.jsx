@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { X as XIcon } from "lucide-react";
 import { useEffect } from "react";
 import { percentChange } from "../lib/calculos";
@@ -119,7 +120,9 @@ export function Modal({ title, onClose, children }) {
     window.addEventListener(`keydown`, value);
     return () => window.removeEventListener(`keydown`, value);
   }, [onClose]);
-  return (
+  // portal: a janela vai direto para o <body>, para não ficar presa dentro
+  // de um cartão com efeito de vidro (backdrop-filter prende o position: fixed)
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 bg-ink/30 backdrop-blur-sm"
       onClick={onClose}
@@ -139,7 +142,8 @@ export function Modal({ title, onClose, children }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 export function Field({ label, children, error }) {
