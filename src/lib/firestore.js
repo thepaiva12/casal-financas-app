@@ -12,6 +12,7 @@ import {
   deleteField,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   query,
   serverTimestamp,
@@ -60,6 +61,13 @@ export function friendlyError(e) {
         : `Algo deu errado. Tente de novo.`;
 }
 
+// Enquanto a conta é excluída, o app não grava nada sozinho (senão recria
+// categorias/histórico no meio da exclusão e o servidor passa a recusar).
+let gravacoesPausadas = false;
+export const pausarGravacoes = (v = true) => {
+  gravacoesPausadas = v;
+};
+
 export function createRemoteApi(e, t, n) {
   let r = firestoreDb,
     i = (t, n) => doc(r, `households`, e, t, n),
@@ -72,7 +80,8 @@ export function createRemoteApi(e, t, n) {
     }),
     // Mostra no console QUAL gravação falhou (coleção/documento), para achar regras que recusam
     fail = (what, silent) => (err) => n(err, what, silent),
-    s = (e, what, silent) => e.commit().catch(fail(what, silent));
+    s = (e, what, silent) =>
+      gravacoesPausadas ? Promise.resolve() : e.commit().catch(fail(what, silent));
   return {
     create(e, t, n, opts = {}) {
       let c = writeBatch(r),
@@ -99,6 +108,7 @@ export function createRemoteApi(e, t, n) {
       s(u, `atualizar ${e}/${n.id} (campos: ${Object.keys(c).join(`, `)})`);
     },
     hardDelete(e, t) {
+      if (gravacoesPausadas) return;
       // limpeza automática: se o servidor recusar (ex.: já foi apagado), não avisa
       deleteDoc(i(e, t)).catch(fail(`apagar de vez ${e}/${t}`, true));
     },
@@ -289,35 +299,79 @@ export async function setCurrentHousehold(e, t) {
   );
 }
 
+// Já saí do lar? (o lar sumiu, foi fechado ou não me lista mais).
+// Depois de sair, ler o lar é recusado: isso também conta como "saí".
+async function jaSaiDoLar(ref, uid) {
+  try {
+    const s = await getDocFromServer(ref);
+    return !s.exists() || !(s.data().memberIds ?? []).includes(uid);
+  } catch (x) {
+    return x?.code === `permission-denied`;
+  }
+}
+
+// Apaga o perfil e o login e limpa o aparelho (último passo da exclusão)
+async function apagarPerfilELogin(e) {
+  await deleteDoc(doc(firestoreDb, `users`, e.uid));
+  await deleteUser(e);
+  await limparDadosLocais();
+}
+
 export async function leaveHousehold(e, t) {
   let n = firestoreDb;
   await reauthenticateWithPopup(e, new GoogleAuthProvider());
-  let r = doc(n, `households`, t.id);
-  if (t.memberIds.length === 1) {
-    let e = [];
-    for (let r of [...COLLECTIONS, `history`, `receipts`, `comments`]) {
-      let i = await getDocs(collection(n, `households`, t.id, r));
-      e.push(...i.docs.map((e) => e.ref));
+  pausarGravacoes(true);
+  try {
+    let r = doc(n, `households`, t.id);
+    if (t.memberIds.length === 1) {
+      let e = [];
+      for (let r of [...COLLECTIONS, `history`, `receipts`, `comments`]) {
+        let i = await getDocs(collection(n, `households`, t.id, r));
+        e.push(...i.docs.map((e) => e.ref));
+      }
+      for (let t = 0; t < e.length; t += 400) {
+        let r = writeBatch(n);
+        e.slice(t, t + 400).forEach((e) => r.delete(e));
+        await r.commit();
+      }
+      // Lápide: o id do lar nunca fica livre para outra conta recriar
+      try {
+        await updateDoc(r, {
+          memberIds: [],
+          memberNames: {},
+          memberColors: {},
+          closedAt: serverTimestamp(),
+        });
+      } catch (x) {
+        // a gravação pode ter chegado e ser reenviada; se já fechou, segue
+        if (!(await jaSaiDoLar(r, e.uid))) throw x;
+      }
+    } else {
+      try {
+        await updateDoc(r, {
+          memberIds: arrayRemove(e.uid),
+          [`memberNames.${e.uid}`]: deleteField(),
+          [`memberColors.${e.uid}`]: deleteField(),
+        });
+      } catch (x) {
+        if (!(await jaSaiDoLar(r, e.uid))) throw x;
+      }
     }
-    for (let t = 0; t < e.length; t += 400) {
-      let r = writeBatch(n);
-      e.slice(t, t + 400).forEach((e) => r.delete(e));
-      await r.commit();
-    }
-    // Lápide: o id do lar nunca fica livre para outra conta recriar
-    await updateDoc(r, {
-      memberIds: [],
-      memberNames: {},
-      memberColors: {},
-      closedAt: serverTimestamp(),
-    });
-  } else
-    await updateDoc(r, {
-      memberIds: arrayRemove(e.uid),
-      [`memberNames.${e.uid}`]: deleteField(),
-      [`memberColors.${e.uid}`]: deleteField(),
-    });
-  await deleteDoc(doc(n, `users`, e.uid));
-  await deleteUser(e);
-  await limparDadosLocais();
+    await apagarPerfilELogin(e);
+  } catch (x) {
+    pausarGravacoes(false);
+    throw x;
+  }
+}
+
+// Excluir a conta de quem não tem lar (ou cujo lar já foi fechado)
+export async function deleteAccountWithoutHousehold(e) {
+  await reauthenticateWithPopup(e, new GoogleAuthProvider());
+  pausarGravacoes(true);
+  try {
+    await apagarPerfilELogin(e);
+  } catch (x) {
+    pausarGravacoes(false);
+    throw x;
+  }
 }

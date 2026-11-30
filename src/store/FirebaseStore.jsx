@@ -37,7 +37,9 @@ export function FirebaseStore({ children }) {
     // coleções que já vieram do servidor (para a tela de carregando esperar a sincronização)
     [fromServer, setFromServer] = useState(new Set()),
     // depois de um tempo (ou sem internet) mostra o que tiver no aparelho
-    [cansou, setCansou] = useState(false);
+    [cansou, setCansou] = useState(false),
+    // o lar do perfil foi fechado ou não é mais meu: volta para a tela inicial
+    [larPerdido, setLarPerdido] = useState(false);
   useEffect(() => onAuthStateChanged(auth, (e) => n(e)), []);
   useEffect(() => {
     if (!t) return i(null);
@@ -86,6 +88,7 @@ export function FirebaseStore({ children }) {
   }, [t]);
   let p = r?.householdId ?? null;
   useEffect(() => {
+    setLarPerdido(false);
     if (!t || !p) return o(null);
     setFromServer(new Set());
     setCansou(!navigator.onLine);
@@ -105,10 +108,16 @@ export function FirebaseStore({ children }) {
           doc(e, `households`, p),
           { includeMetadataChanges: true },
           (e) => {
-            o(e.exists() ? fromSnapshot(e) : null);
+            const h = e.exists() ? fromSnapshot(e) : null;
+            if (!h || h.closedAt || !(h.memberIds ?? []).includes(t.uid)) {
+              if (!e.metadata.fromCache) setLarPerdido(true);
+              return o(null);
+            }
+            o(h);
             marcar(`household`, e);
           },
-          (e) => u(friendlyError(e)),
+          (e) =>
+            e?.code === `permission-denied` ? setLarPerdido(true) : u(friendlyError(e)),
         ),
         ...COLLECTIONS.map((t) =>
           onSnapshot(
@@ -186,7 +195,7 @@ export function FirebaseStore({ children }) {
                 kind: `signed-out`,
               }
             : r
-              ? r.householdId
+              ? r.householdId && !larPerdido
                 ? a
                   ? {
                       kind: `ready`,
@@ -203,7 +212,7 @@ export function FirebaseStore({ children }) {
               : {
                   kind: `loading`,
                 },
-      [t, r, a],
+      [t, r, a, larPerdido],
     ),
     h = COLLECTIONS.every((e) => s[e]) && s.history && s.comments;
   const total = COLLECTIONS.length + 3,

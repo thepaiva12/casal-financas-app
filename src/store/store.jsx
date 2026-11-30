@@ -331,9 +331,13 @@ export function useStoreActions(e, t, n) {
       }
     }
   }, [e.cards, e.cardPurchases, e.billOccurrences, e.incomes, r, a, o, s, n.serverSynced]);
+  const triedCategories = useRef(new Set());
   useEffect(() => {
+    if (n.serverSynced === false) return;
     let t = groupCategories(e.categories);
-    for (let e of t.create)
+    for (let e of t.create) {
+      if (triedCategories.current.has(e.id)) continue;
+      triedCategories.current.add(e.id);
       a(
         `categories`,
         {
@@ -344,8 +348,14 @@ export function useStoreActions(e, t, n) {
         },
         e.id,
       );
-    for (let e of t.update) o(`categories`, e.id, e.patch);
-  }, [e.categories, a, o]);
+    }
+    for (let e of t.update) {
+      const k = `${e.id}:${JSON.stringify(e.patch)}`;
+      if (triedCategories.current.has(k)) continue;
+      triedCategories.current.add(k);
+      o(`categories`, e.id, e.patch);
+    }
+  }, [e.categories, a, o, n.serverSynced]);
   // Apaga de vez o que está há mais de 30 dias na lixeira. Só depois de
   // sincronizar com o servidor (a cópia local pode ter itens que já foram
   // apagados lá) e uma vez por item nesta sessão.

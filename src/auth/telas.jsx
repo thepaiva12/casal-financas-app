@@ -10,6 +10,7 @@ import { auth, sairDaConta } from "../firebase";
 import {
   acceptInvite,
   createHousehold,
+  deleteAccountWithoutHousehold,
   findHouseholds,
   friendlyError,
   setCurrentHousehold,
@@ -108,6 +109,31 @@ export function LoginScreen() {
     </CenteredScreen>
   );
 }
+// Excluir a conta sem ter um lar aberto (ex.: lar fechado numa exclusão que parou no meio)
+function ExcluirContaSemLar() {
+  const [erro, setErro] = useState(null),
+    [indo, setIndo] = useState(false);
+  async function excluir() {
+    if (!confirm(`Excluir sua conta de vez? Seu login e seu perfil serão apagados.`)) return;
+    setErro(null);
+    setIndo(true);
+    try {
+      await deleteAccountWithoutHousehold(auth.currentUser);
+    } catch (e) {
+      setErro(friendlyError(e));
+      setIndo(false);
+    }
+  }
+  return (
+    <>
+      <button className="text-sm underline text-[var(--danger-fg)]" disabled={indo} onClick={excluir}>
+        {indo ? `Excluindo…` : `Excluir minha conta`}
+      </button>
+      {erro && <p className="w-full text-center text-sm font-bold text-[var(--danger-fg)]">! {erro}</p>}
+    </>
+  );
+}
+
 export function FindHousehold({ user }) {
   let [selectedItem, selectedItem2] = useState(null);
   useEffect(() => {
@@ -166,9 +192,12 @@ export function ChooseHousehold({ user, households }) {
           </p>
         )}
       </div>
-      <button className="text-sm underline mt-4" onClick={() => sairDaConta()}>
-        Sair
-      </button>
+      <div className="flex flex-wrap justify-center gap-4 mt-4">
+        <button className="text-sm underline" onClick={() => sairDaConta()}>
+          Sair
+        </button>
+        <ExcluirContaSemLar />
+      </div>
     </CenteredScreen>
   );
 }
@@ -262,9 +291,12 @@ export function CreateOrJoinHousehold({ user }) {
           {selectedItem}
         </p>
       )}
-      <button className="text-sm underline mt-4" onClick={() => sairDaConta()}>
-        Sair
-      </button>
+      <div className="flex flex-wrap justify-center gap-4 mt-4">
+        <button className="text-sm underline" onClick={() => sairDaConta()}>
+          Sair
+        </button>
+        <ExcluirContaSemLar />
+      </div>
     </CenteredScreen>
   );
 }
