@@ -2,7 +2,6 @@ import {
   Calendar as CalendarIcon,
   Layers as LayersIcon,
   Pencil as PencilIcon,
-  PiggyBank as GoalIcon,
   Plus as PlusIcon,
   Target as TargetIcon,
   Trash2 as TrashIcon,
@@ -220,11 +219,8 @@ export function GoalsPage() {
               type="button"
               onClick={() => setAberta(item.id)}
               aria-label={`Abrir meta ${item.name}`}
-              className="box-strong p-4 flex gap-4 items-center text-left w-full transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-[var(--navy-2)]"
+              className="box-strong p-4 flex text-left w-full transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-[var(--navy-2)]"
             >
-              <span className="size-16 shrink-0 rounded-2xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
-                <GoalIcon size={28} strokeWidth={1.8} />
-              </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2 mb-1">
                   <MemberTag uid={item.owner} />
