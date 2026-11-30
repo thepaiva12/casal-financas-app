@@ -66,9 +66,9 @@ function StatCard({ icon: Icon, label, cents, highlight }) {
 }
 function Panel({ title, icon: Icon, action, children, className = ``, tour }) {
   return (
-    <section className={`box-strong p-5 ${className}`} data-tour={tour}>
+    <section className={`box-strong px-4 py-3 md:p-5 ${className}`} data-tour={tour}>
       {(title || action) && (
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center justify-between gap-3 mb-2 md:mb-4">
           <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
             {Icon && (
               <Icon
@@ -241,15 +241,17 @@ function useHiddenValues() {
 function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }) {
   return (
     <div className="box-strong p-2.5 sm:p-4 min-w-0">
-      <span className="size-8 sm:size-9 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] mb-2">
-        <Icon size={17} strokeWidth={2} />
+      <span className="flex sm:block items-center gap-1.5 mb-1 sm:mb-0">
+        <span className="size-6 sm:size-9 shrink-0 rounded-lg sm:rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] sm:mb-2">
+          <Icon size={14} strokeWidth={2.2} className="sm:size-[17px]" />
+        </span>
+        <span className="block text-[11px] sm:text-xs font-semibold text-ink/55">{label}</span>
       </span>
-      <span className="block text-[11px] sm:text-xs font-semibold text-ink/55">{label}</span>
       <span className="block num font-bold text-[13px] min-[400px]:text-sm sm:text-lg whitespace-nowrap tracking-tight">
         {hidden ? `R$ ••••` : formatMoney(cents)}
       </span>
       {!hidden && (
-        <span className="block mt-1">
+        <span className="block mt-0.5 sm:mt-1">
           <ChangeBadge prev={prev} cur={cents} goodWhenUp={goodWhenUp} />
         </span>
       )}
@@ -378,14 +380,14 @@ export function DashboardPage() {
   const prevCash = prev.cash,
     abertas = pending.length;
   return (
-    <div className="space-y-5">
+    <div className="space-y-1.5 md:space-y-5">
       <BillsAlert />
-    <div className="grid gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
+    <div className="grid gap-1.5 md:gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
       {/* Coluna 1: saldo, orçamento e lançamentos */}
       <div className="contents xl:block xl:space-y-5 min-w-0">
         <section
           data-tour="kpis"
-          className="order-1 xl:order-none relative overflow-hidden box-strong p-5 max-md:!bg-[var(--navy)] max-md:!border-transparent max-md:text-white"
+          className="order-1 xl:order-none relative overflow-hidden box-strong px-4 py-3.5 md:p-5 max-md:!bg-[var(--navy)] max-md:!border-transparent max-md:text-white"
         >
           {/* brilho decorativo do cartão escuro (só no celular) */}
           <span
@@ -407,27 +409,29 @@ export function DashboardPage() {
               {hidden ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
             </button>
           </div>
+          <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2 mt-1 mb-3 md:mt-2 md:mb-5">
           <p
-            className={`relative num text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-3 ${cur.cash < 0 ? `text-[var(--danger-fg)] max-md:text-[#ffb4bd]` : ``}`}
+            className={`num text-[32px] leading-tight md:text-4xl xl:text-5xl font-extrabold tracking-tight md:w-full ${cur.cash < 0 ? `text-[var(--danger-fg)] max-md:text-[#ffb4bd]` : ``}`}
           >
             {hidden ? `R$ ••••` : formatMoney(cur.cash)}
           </p>
-          <div className="relative flex flex-wrap items-center gap-2 text-xs text-ink/60 max-md:text-white/75 mb-5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-ink/60 max-md:text-white/75">
             {!hidden && (
               <span className="rounded-full font-bold max-md:bg-white max-md:text-[var(--ok-fg)] max-md:px-2 max-md:py-0.5">
                 <ChangeBadge prev={prevCash} cur={cur.cash} goodWhenUp />
               </span>
             )}
-            <span>em relação a {monthLabel(addMonths(month, -1))}</span>
-            <span className="w-full">
+            <span className="max-md:hidden">em relação a {monthLabel(addMonths(month, -1))}</span>
+            <span className="w-full max-md:hidden">
               {`Entradas − contas − gastos · `}
               {abertas ? `${abertas} ${abertas === 1 ? `conta` : `contas`} em aberto` : `contas em dia`}
             </span>
           </div>
+          </div>
           <div className="relative grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="btn btn-ink flex items-center justify-center gap-1.5 whitespace-nowrap max-md:![background:#fff] max-md:!text-[var(--navy)] max-md:!shadow-none"
+              className="btn btn-ink flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!py-2 max-md:![background:#fff] max-md:!text-[var(--navy)] max-md:!shadow-none"
               onClick={openNewExpense}
             >
               <PlusIcon size={16} strokeWidth={2.5} />
@@ -435,7 +439,7 @@ export function DashboardPage() {
             </button>
             <Link
               to="/contas"
-              className="btn flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!bg-white/10 max-md:!border-white/25 max-md:!text-white max-md:!shadow-none"
+              className="btn flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!py-2 max-md:!bg-white/10 max-md:!border-white/25 max-md:!text-white max-md:!shadow-none"
             >
               <ReceiptIcon size={16} />
               Ver contas
@@ -545,20 +549,29 @@ export function DashboardPage() {
           }
         >
           {topGoals.length ? (
-            <ul className="space-y-4">
-              {topGoals.map(({ g, bal }) => {
+            <ul className="space-y-2.5 md:space-y-4">
+              {topGoals.map(({ g, bal }, idx) => {
                 const pct = Math.min(100, Math.round((Math.max(bal, 0) / g.targetCents) * 100));
                 return (
-                  <li key={g.id}>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <li
+                    key={g.id}
+                    className={
+                      idx === 2
+                        ? `max-md:[@media(max-height:925px)]:hidden`
+                        : idx === 1
+                          ? `max-md:[@media(max-height:835px)]:hidden`
+                          : ``
+                    }
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1 md:mb-1.5">
                       <span className="flex items-center gap-2 min-w-0">
-                        <span className="font-semibold truncate">{g.name}</span>
+                        <span className="font-semibold truncate max-md:text-sm">{g.name}</span>
                         <MemberTag uid={g.owner} />
                       </span>
                       <span className="num text-sm font-bold">{pct}%</span>
                     </div>
                     <ProgressBar value={bal} max={g.targetCents} label={g.name} />
-                    <p className="text-xs text-ink/60 mt-1">
+                    <p className="text-[11px] md:text-xs text-ink/60 mt-0.5 md:mt-1">
                       <Money cents={bal} className="text-ink" /> de <Money cents={g.targetCents} />
                       {g.targetMonth ? ` · até ${monthLabel(g.targetMonth)}` : ``}
                     </p>

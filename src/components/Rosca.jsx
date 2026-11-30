@@ -1,7 +1,7 @@
 import { Money } from "./ui";
 
 // Gráfico de rosca: fatias com a cor de cada grupo e o total no meio
-export function Donut({ slices, total, label = `Total`, className = `size-44` }) {
+export function Donut({ slices, total, label = `Total`, className = `size-44`, stroke = 16 }) {
   const R = 52,
     C = 2 * Math.PI * R;
   let acc = 0;
@@ -13,7 +13,7 @@ export function Donut({ slices, total, label = `Total`, className = `size-44` })
           cy="70"
           r={R}
           fill="none"
-          strokeWidth="16"
+          strokeWidth={stroke}
           stroke="color-mix(in srgb, var(--navy) 8%, transparent)"
         />
 
@@ -27,7 +27,7 @@ export function Donut({ slices, total, label = `Total`, className = `size-44` })
                 cy="70"
                 r={R}
                 fill="none"
-                strokeWidth="16"
+                strokeWidth={stroke}
                 stroke={item.color}
                 strokeDasharray={`${Math.max(0, len - 2)} ${C}`}
                 strokeDashoffset={-acc}
@@ -39,8 +39,8 @@ export function Donut({ slices, total, label = `Total`, className = `size-44` })
           })}
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
-        <Money cents={total} className="text-[11px] min-[400px]:text-sm sm:text-base" />
-        <span className="text-[10px] sm:text-[11px] text-ink/55 font-semibold">{label}</span>
+        <Money cents={total} className="text-[9.5px] tracking-tight min-[400px]:text-xs sm:text-base" />
+        <span className="max-[399px]:hidden text-[10px] sm:text-[11px] text-ink/55 font-semibold">{label}</span>
       </div>
     </div>
   );

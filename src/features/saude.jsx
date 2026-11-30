@@ -33,8 +33,8 @@ const NIVEL = {
 
 function Cartao({ icon: Icon, title, tour, action, children }) {
   return (
-    <section data-tour={tour} className="box p-5">
-      <div className="flex items-center justify-between gap-3 mb-3">
+    <section data-tour={tour} className="box px-4 py-3 md:p-5">
+      <div className="flex items-center justify-between gap-3 mb-1.5 md:mb-3">
         <h2 className="flex items-center gap-2 font-bold">
           <Icon size={18} strokeWidth={2} className="text-[var(--navy-2)]" />
           {title}
@@ -112,10 +112,10 @@ export function ReserveCard() {
               {r.months === 1 ? `mês` : `meses`} de custo fixo
             </span>
           </p>
-          <p className={`text-xs font-semibold mt-1 ${NIVEL[r.level].cor}`}>
+          <p className={`max-md:hidden text-xs font-semibold mt-1 ${NIVEL[r.level].cor}`}>
             {NIVEL[r.level].texto}
           </p>
-          <div className="relative mt-4">
+          <div className="relative mt-1 md:mt-4">
             <div className="bar">
               <div style={{ width: `${pct}%` }} />
             </div>
@@ -130,23 +130,23 @@ export function ReserveCard() {
             <span>3 meses</span>
             <span>6 meses</span>
           </p>
-          <p className="text-sm mt-3 flex justify-between">
+          <p className="max-md:hidden text-sm mt-3 flex justify-between">
             <span className="text-ink/60">Guardado</span>
             <Money cents={saldo} className="font-semibold" />
           </p>
-          <p className="text-sm flex justify-between">
+          <p className="max-md:hidden text-sm flex justify-between">
             <span className="text-ink/60">Custo fixo/mês</span>
             <Money cents={custo} />
           </p>
           {r.missing > 0 && (
-            <p className="text-sm flex justify-between">
+            <p className="max-md:hidden text-sm flex justify-between">
               <span className="text-ink/60">Falta para 6 meses</span>
               <Money cents={r.missing} />
             </p>
           )}
           <Link
             to="/metas"
-            className="block text-center text-sm font-semibold text-[var(--navy-2)] mt-3"
+            className="max-md:hidden block text-center text-sm font-semibold text-[var(--navy-2)] mt-3"
           >
             Guardar na reserva ›
           </Link>
@@ -189,8 +189,9 @@ export function CategoryCard() {
         <p className="text-sm text-ink/60">Nada lançado em contas ou gastos neste mês.</p>
       ) : (
         <div className="flex items-center gap-3 sm:gap-6">
-          <Donut slices={grupos} total={total} className="size-24 min-[400px]:size-32 sm:size-44" />
-          <ul className="space-y-2.5 sm:space-y-3 flex-1 min-w-0 sm:border-l sm:border-line sm:pl-6">
+          <Donut slices={grupos} total={total} className="size-20 min-[400px]:size-24 sm:size-44"
+            stroke={11} />
+          <ul className="space-y-2 sm:space-y-3 flex-1 min-w-0 sm:border-l sm:border-line sm:pl-6">
             {grupos.map((g) => (
               <li key={g.key} className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
                 <span className="size-2.5 sm:size-3 rounded-full shrink-0" style={{ background: g.color }} />

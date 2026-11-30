@@ -272,7 +272,7 @@ export function Layout() {
         />
       </aside>
       <div className="flex flex-col min-w-0">
-        <header className="flex items-center justify-between gap-3 px-4 md:px-8 pt-4 md:pt-7 pb-2">
+        <header className="flex items-center justify-between gap-3 px-4 md:px-8 pt-3 md:pt-7 pb-1 md:pb-2">
           <span className="md:hidden">
             <Avatar src={photo} name={myName} className="size-9 shrink-0" />
           </span>
@@ -298,7 +298,7 @@ export function Layout() {
           </span>
         </header>
         <ConnectionBanner />
-        <main className="flex-1 px-4 md:px-8 py-6 pb-32 md:pb-10 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 px-4 md:px-8 pt-2 md:pt-6 pb-32 md:pb-10 max-w-[1600px] w-full mx-auto">
           <Suspense
             fallback={
               <p className="text-sm text-ink/50 py-10 text-center">
