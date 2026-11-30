@@ -1,9 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowDownLeft as ArrowDownLeftIcon,
   ArrowUpRight as ArrowUpRightIcon,
+  BarChart3 as BarChart3Icon,
   CalendarDays as CalendarDaysIcon,
+  Eye as EyeIcon,
+  EyeOff as EyeOffIcon,
+  PieChart as PieChartIcon,
+  Plus as PlusIcon,
   ChevronRight as ChevronRightIcon,
   List as ListIcon,
   PiggyBank as PiggyBankIcon,
@@ -38,6 +43,7 @@ import {
   weeksOfMonth,
 } from "../lib/datas";
 import { useMonth } from "../store/mes";
+import { openNewExpense } from "../lib/celular";
 import { useMonthData, useStore } from "../store/store";
 const GROUP_COLORS = {
   essential: `var(--navy-2)`,
@@ -270,7 +276,91 @@ function WeeklyPlanView({ plan, available, semEntradas }) {
     </>
   );
 }
+const HIDE_KEY = `casal-financas-esconder-valores`;
+function useHiddenValues() {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(HIDE_KEY) === `1`;
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () =>
+    setHidden((h) => {
+      try {
+        localStorage.setItem(HIDE_KEY, h ? `0` : `1`);
+      } catch {}
+      return !h;
+    });
+  return [hidden, toggle];
+}
+
+// Número do mês com variação em relação ao mês anterior
+function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }) {
+  return (
+    <div className="box-strong p-3 sm:p-4 min-w-0">
+      <span className="size-9 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] mb-2">
+        <Icon size={18} strokeWidth={2} />
+      </span>
+      <span className="block text-xs font-semibold text-ink/55">{label}</span>
+      <span className="block num font-bold text-[15px] sm:text-lg truncate">
+        {hidden ? `R$ ••••` : formatMoney(cents)}
+      </span>
+      {!hidden && (
+        <span className="block mt-1">
+          <ChangeBadge prev={prev} cur={cents} goodWhenUp={goodWhenUp} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+// Entradas e saídas dos últimos 6 meses, lado a lado
+function FlowBars({ month, numbers }) {
+  const rows = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5)).map((m) => {
+    const v = numbers(m).forecast.couple;
+    return { m, inc: v.incomes, out: v.bills + v.expenses };
+  });
+  const max = Math.max(1, ...rows.flatMap((r) => [r.inc, r.out]));
+  return (
+    <div>
+      <div className="flex items-end gap-3 h-40" aria-hidden="true">
+        {rows.map((r) => (
+          <div key={r.m} className="flex-1 h-full flex items-end justify-center gap-1" title={monthLabel(r.m)}>
+            <div
+              className="w-1/2 max-w-5 rounded-t-lg"
+              style={{ height: `${Math.max(3, (r.inc / max) * 100)}%`, background: `var(--navy-2)`, opacity: r.m === month ? 1 : 0.75 }}
+            />
+            <div
+              className="w-1/2 max-w-5 rounded-t-lg"
+              style={{ height: `${Math.max(3, (r.out / max) * 100)}%`, background: `color-mix(in srgb, var(--navy-2) 35%, white)` }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-3 mt-2">
+        {rows.map((r) => (
+          <span
+            key={r.m}
+            className={`flex-1 text-center text-[11px] font-semibold ${r.m === month ? `text-ink` : `text-ink/45`}`}
+          >
+            {monthLabel(r.m).slice(0, 3)}
+          </span>
+        ))}
+      </div>
+      <ul className="sr-only">
+        {rows.map((r) => (
+          <li key={r.m}>
+            {monthLabel(r.m)}: entradas {r.inc / 100} reais, saídas {r.out / 100} reais
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function DashboardPage() {
+  const [hidden, toggleHidden] = useHiddenValues();
   let { month } = useMonth(),
     { state, members, setPrefs } = useStore(),
     value = useMonthData(month),
@@ -375,341 +465,318 @@ export function DashboardPage() {
     .slice(0, 5);
   const top = goals[0];
   const pending = numbers(month).pending;
+  const prevCash = prev.cash,
+    abertas = pending.length;
   return (
-    <div className="space-y-5">
-      <section
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
-        data-tour="kpis"
-      >
-        <StatCard
-          icon={ArrowDownLeftIcon}
-          label="Entradas"
-          cents={cur.incomes}
-        />
-        <StatCard icon={ReceiptIcon} label="Contas" cents={cur.bills} />
-        <StatCard icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} />
-        <StatCard
-          icon={PiggyBankIcon}
-          label={cur.cash < 0 ? `Faltando` : `Disponível`}
-          cents={cur.cash}
-          highlight
-        />
-      </section>
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-        <div className="space-y-5 min-w-0">
-          <Panel
-            tour="gastos-mes"
-            title="Gastos do mês"
-            action={
-              <Link to="/analise" className="btn btn-sm">
-                Análise
-              </Link>
-            }
+    <div className="grid gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
+      {/* Coluna 1: saldo, orçamento e lançamentos */}
+      <div className="space-y-5 min-w-0">
+        <section className="box-strong p-5" data-tour="kpis">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-ink/60">
+              {cur.cash < 0 ? `Faltando no mês` : `Saldo disponível`}
+            </span>
+            <button
+              type="button"
+              className="btn !p-1.5"
+              onClick={toggleHidden}
+              aria-label={hidden ? `Mostrar valores` : `Esconder valores`}
+              title={hidden ? `Mostrar valores` : `Esconder valores`}
+            >
+              {hidden ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+            </button>
+          </div>
+          <p
+            className={`num text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 mb-3 ${cur.cash < 0 ? `text-[var(--danger-fg)]` : ``}`}
           >
-            <div className="flex flex-wrap items-center gap-2 mb-5">
-              <Money cents={spentTotal} className="text-3xl tracking-tight" />
-              <ChangeBadge
-                prev={prevSpent}
-                cur={spentTotal}
-                goodWhenUp={false}
+            {hidden ? `R$ ••••` : formatMoney(cur.cash)}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-ink/60 mb-5">
+            {!hidden && <ChangeBadge prev={prevCash} cur={cur.cash} goodWhenUp />}
+            <span>em relação a {monthLabel(addMonths(month, -1))}</span>
+            <span className="w-full">
+              {`Entradas − contas − gastos · `}
+              {abertas ? `${abertas} ${abertas === 1 ? `conta` : `contas`} em aberto` : `contas em dia`}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className="btn btn-ink flex items-center justify-center gap-1.5"
+              onClick={openNewExpense}
+            >
+              <PlusIcon size={16} strokeWidth={2.5} />
+              Lançar gasto
+            </button>
+            <Link to="/contas" className="btn flex items-center justify-center gap-1.5">
+              <ReceiptIcon size={16} />
+              Ver contas
+            </Link>
+          </div>
+        </section>
+
+        <Panel
+          tour="orcamento"
+          title={plan ? `Orçamento semanal` : `Orçamento do mês`}
+          icon={CalendarDaysIcon}
+          className={
+            (plan ? plan.current?.over : value7)
+              ? `ring-2 ring-[var(--danger-fg)]/40`
+              : ``
+          }
+        >
+          {plan ? (
+            <WeeklyPlanView
+              plan={plan}
+              available={value.available.couple}
+              semEntradas={value.forecast.couple.incomes === 0}
+            />
+          ) : (
+            <>
+          <p className="text-xs text-ink/55 -mt-2 mb-3">
+                {value4 && value6
+                  ? `Semana ${value6.index} de ${value6.weeks} · dias ${value6.firstDay}–${value6.lastDay}`
+                  : `Mês inteiro`}
+              </p>
+              <ProgressBar
+                value={result.spent}
+                max={result.canSpend}
+                label={`Gasto ${value8}`}
               />
-              <span className="text-xs text-ink/55">
-                {`em relação a `}
-                {monthLabel(addMonths(month, -1))}
-              </span>
-            </div>
-            <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] items-center">
-              <MonthBars month={month} numbers={numbers} />
-              <div className="flex flex-col sm:flex-row items-center gap-5">
-                <Donut slices={slices} total={sliceTotal} />
-                <ul className="space-y-2.5 min-w-44 w-full">
-                  {slices.map((item) => (
-                    <li
-                      key={item.key}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <span
-                        className="size-3 rounded-full shrink-0"
-                        style={{
-                          background: item.color,
-                        }}
-                      />
-
-                      <span className="flex-1 min-w-0">
-                        <span className="block font-semibold truncate">
-                          {item.label}
-                        </span>
-                        <span className="block text-[11px] text-ink/50">
-                          {Math.round((item.cents / sliceTotal) * 100)}%
-                        </span>
-                      </span>
-                      <Money cents={item.cents} className="text-xs" />
-                    </li>
-                  ))}
-                  {slices.length === 0 && (
-                    <li className="text-sm text-ink/55">Nada lançado ainda.</li>
-                  )}
-                </ul>
+              <div className="flex justify-between items-baseline mt-2 text-sm">
+                <span>
+                  <Money cents={result.spent} />{" "}
+                  <span className="text-xs text-ink/55">usados</span>
+                </span>
+                <Money cents={result.canSpend} className="text-ink/60" />
               </div>
-            </div>
-          </Panel>
-
-          <RuleCard />
-
-          <Panel
-            title="Últimos lançamentos"
-            icon={ListIcon}
-            action={
-              <Link
-                to="/atividade"
-                className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
+              <p
+                className={`text-sm font-semibold mt-3 ${value7 ? `text-[var(--danger-fg)]` : ``}`}
               >
-                Ver todos <ChevronRightIcon size={14} />
-              </Link>
-            }
-          >
-            <ul className="divide-y divide-line">
-              {recent.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                {value7 ? (
+                  <>
+                    {`Passaram `}
+                    <Money cents={result.spent - result.canSpend} /> {value8}
+                  </>
+                ) : (
+                  <>
+                    {members.length > 1 ? `Podem` : `Pode`}
+                    {` gastar `}
+                    <Money cents={result.canSpend - result.spent} /> {value8}
+                  </>
+                )}
+              </p>
+            </>
+          )}
+          {members.length > 1 && (
+            <div className="mt-4 pt-3 border-t border-line space-y-2">
+              {result.byPerson.map((member) => (
+                <div
+                  key={member.uid}
+                  className="flex items-center justify-between text-sm"
                 >
-                  <span className="size-10 shrink-0 rounded-2xl grid place-items-center bg-white/70 border border-line">
-                    <item.icon size={18} strokeWidth={2} />
+                  <MemberTag uid={member.uid} />
+                  <Money cents={member.spent} className="text-xs" />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="mt-4">
+            <SegmentedControl
+              label="Dividir por semanas"
+              value={value4 ? `week` : `month`}
+              onChange={(item) =>
+                setPrefs({
+                  weeklySplit: item === `week`,
+                })
+              }
+              options={[
+                {
+                  value: `week`,
+                  label: `${value5} semanas`,
+                },
+                {
+                  value: `month`,
+                  label: `Mês inteiro`,
+                },
+              ]}
+            />
+          </div>
+        </Panel>
+
+        <Panel
+          title="Últimos lançamentos"
+          icon={ListIcon}
+          action={
+            <Link
+              to="/atividade"
+              className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
+            >
+              Ver todos <ChevronRightIcon size={14} />
+            </Link>
+          }
+        >
+          <ul className="divide-y divide-line">
+            {recent.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+              >
+                <span className="size-10 shrink-0 rounded-2xl grid place-items-center bg-white/70 border border-line">
+                  <item.icon size={18} strokeWidth={2} />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-sm truncate">
+                    {item.title}
                   </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-sm truncate">
-                      {item.title}
-                    </span>
-                    <span className="block text-xs text-ink/55">
-                      {item.sub}
-                      {item.date ? ` · ${shortDate(item.date)}` : ``}
-                    </span>
+                  <span className="block text-xs text-ink/55">
+                    {item.sub}
+                    {item.date ? ` · ${shortDate(item.date)}` : ``}
                   </span>
+                </span>
+                <span
+                  className="num text-sm whitespace-nowrap"
+                  style={{
+                    color:
+                      item.cents < 0 ? `var(--danger-fg)` : `var(--ok-fg)`,
+                  }}
+                >
+                  {item.cents < 0 ? `− ` : `+ `}
+                  {formatMoney(Math.abs(item.cents))}
+                </span>
+              </li>
+            ))}
+            {recent.length === 0 && (
+              <li className="text-sm text-ink/55">
+                Nenhum lançamento em {monthLabel(month)}.
+              </li>
+            )}
+          </ul>
+        </Panel>
+
+        <LimitsSummary month={month} />
+      </div>
+
+      {/* Coluna 2: números do mês, categorias, regra e fluxo */}
+      <div className="space-y-5 min-w-0">
+        <section className="grid grid-cols-3 gap-3">
+          <MiniStat icon={ArrowDownLeftIcon} label="Entradas" cents={cur.incomes} prev={prev.incomes} goodWhenUp hidden={hidden} />
+          <MiniStat icon={ReceiptIcon} label="Contas" cents={cur.bills} prev={prev.bills} hidden={hidden} />
+          <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />
+        </section>
+
+        <Panel
+          tour="gastos-mes"
+          title="Gastos por categoria"
+          icon={PieChartIcon}
+          action={
+            <Link to="/analise" className="btn btn-sm">
+              Análise
+            </Link>
+          }
+        >
+          <div className="flex flex-col sm:flex-row items-center gap-6">
+            <Donut slices={slices} total={sliceTotal} />
+            <ul className="space-y-2.5 min-w-0 flex-1 w-full">
+              {slices.map((item) => (
+                <li
+                  key={item.key}
+                  className="flex items-center gap-2 text-sm"
+                >
                   <span
-                    className="num text-sm whitespace-nowrap"
+                    className="size-3 rounded-full shrink-0"
                     style={{
-                      color:
-                        item.cents < 0 ? `var(--danger-fg)` : `var(--ok-fg)`,
+                      background: item.color,
                     }}
-                  >
-                    {item.cents < 0 ? `− ` : `+ `}
-                    {formatMoney(Math.abs(item.cents))}
+                  />
+
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold truncate">
+                      {item.label}
+                    </span>
+                    <span className="block text-[11px] text-ink/50">
+                      {Math.round((item.cents / sliceTotal) * 100)}%
+                    </span>
                   </span>
+                  <Money cents={item.cents} className="text-xs" />
                 </li>
               ))}
-              {recent.length === 0 && (
-                <li className="text-sm text-ink/55">
-                  Nenhum lançamento em {monthLabel(month)}.
-                </li>
+              {slices.length === 0 && (
+                <li className="text-sm text-ink/55">Nada lançado ainda.</li>
               )}
             </ul>
-          </Panel>
+          </div>
+        </Panel>
 
-          <LimitsSummary month={month} />
-        </div>
+        <RuleCard />
 
-        <div className="space-y-5 order-first lg:order-none">
-          <Panel
-            tour="meta"
-            title="Meta em destaque"
-            icon={TargetIcon}
-            action={
-              <Link
-                to="/metas"
-                className="text-xs font-semibold text-ink/60 hover:text-ink"
-              >
-                Todas
-              </Link>
-            }
-          >
-            {top ? (
-              <>
-                <p className="font-bold text-lg leading-tight mb-1 flex items-center gap-2">
-                  {top.g.name} <MemberTag uid={top.g.owner} />
-                </p>
-                <div className="flex items-center gap-3 mt-3">
-                  <div className="flex-1">
-                    <ProgressBar
-                      value={top.bal}
-                      max={top.g.targetCents}
-                      label={top.g.name}
-                    />
-                  </div>
-                  <span className="num text-sm">
-                    {Math.min(
-                      100,
-                      Math.round((top.bal / top.g.targetCents) * 100),
-                    )}
-                    %
-                  </span>
+        <Panel
+          title="Fluxo do mês"
+          icon={BarChart3Icon}
+          action={
+            <span className="flex items-center gap-3 text-[11px] font-semibold text-ink/60">
+              <span className="flex items-center gap-1">
+                <span className="size-2.5 rounded-full bg-[var(--navy-2)]" /> Entradas
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="size-2.5 rounded-full" style={{ background: `color-mix(in srgb, var(--navy-2) 35%, white)` }} /> Saídas
+              </span>
+            </span>
+          }
+        >
+          <FlowBars month={month} numbers={numbers} />
+        </Panel>
+      </div>
+
+      {/* Coluna 3: meta, cartões e reserva */}
+      <div className="min-w-0 xl:col-span-2 2xl:col-span-1 grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-1 content-start items-start">
+        <Panel
+          tour="meta"
+          title="Meta em destaque"
+          icon={TargetIcon}
+          action={
+            <Link
+              to="/metas"
+              className="text-xs font-semibold text-ink/60 hover:text-ink"
+            >
+              Todas
+            </Link>
+          }
+        >
+          {top ? (
+            <>
+              <p className="font-bold text-lg leading-tight mb-1 flex items-center gap-2">
+                {top.g.name} <MemberTag uid={top.g.owner} />
+              </p>
+              <div className="flex items-center gap-3 mt-3">
+                <div className="flex-1">
+                  <ProgressBar
+                    value={top.bal}
+                    max={top.g.targetCents}
+                    label={top.g.name}
+                  />
                 </div>
-                <p className="text-xs text-ink/60 mt-2">
-                  <Money cents={top.bal} className="text-ink" /> de{` `}
-                  <Money cents={top.g.targetCents} />
-                </p>
-              </>
-            ) : (
-              <p className="text-sm text-ink/55">Nenhuma meta ativa.</p>
-            )}
-          </Panel>
-
-          <Panel
-            tour="orcamento"
-            title={plan ? `Orçamento semanal` : `Orçamento do mês`}
-            icon={CalendarDaysIcon}
-            className={
-              (plan ? plan.current?.over : value7)
-                ? `ring-2 ring-[var(--danger-fg)]/40`
-                : ``
-            }
-          >
-            {plan ? (
-              <WeeklyPlanView
-                plan={plan}
-                available={value.available.couple}
-                semEntradas={value.forecast.couple.incomes === 0}
-              />
-            ) : (
-              <>
-            <p className="text-xs text-ink/55 -mt-2 mb-3">
-                  {value4 && value6
-                    ? `Semana ${value6.index} de ${value6.weeks} · dias ${value6.firstDay}–${value6.lastDay}`
-                    : `Mês inteiro`}
-                </p>
-                <ProgressBar
-                  value={result.spent}
-                  max={result.canSpend}
-                  label={`Gasto ${value8}`}
-                />
-                <div className="flex justify-between items-baseline mt-2 text-sm">
-                  <span>
-                    <Money cents={result.spent} />{" "}
-                    <span className="text-xs text-ink/55">usados</span>
-                  </span>
-                  <Money cents={result.canSpend} className="text-ink/60" />
-                </div>
-                <p
-                  className={`text-sm font-semibold mt-3 ${value7 ? `text-[var(--danger-fg)]` : ``}`}
-                >
-                  {value7 ? (
-                    <>
-                      {`Passaram `}
-                      <Money cents={result.spent - result.canSpend} /> {value8}
-                    </>
-                  ) : (
-                    <>
-                      {members.length > 1 ? `Podem` : `Pode`}
-                      {` gastar `}
-                      <Money cents={result.canSpend - result.spent} /> {value8}
-                    </>
+                <span className="num text-sm">
+                  {Math.min(
+                    100,
+                    Math.round((top.bal / top.g.targetCents) * 100),
                   )}
-                </p>
-              </>
-            )}
-            {members.length > 1 && (
-              <div className="mt-4 pt-3 border-t border-line space-y-2">
-                {result.byPerson.map((member) => (
-                  <div
-                    key={member.uid}
-                    className="flex items-center justify-between text-sm"
-                  >
-                    <MemberTag uid={member.uid} />
-                    <Money cents={member.spent} className="text-xs" />
-                  </div>
-                ))}
+                  %
+                </span>
               </div>
-            )}
-            <div className="mt-4">
-              <SegmentedControl
-                label="Dividir por semanas"
-                value={value4 ? `week` : `month`}
-                onChange={(item) =>
-                  setPrefs({
-                    weeklySplit: item === `week`,
-                  })
-                }
-                options={[
-                  {
-                    value: `week`,
-                    label: `${value5} semanas`,
-                  },
-                  {
-                    value: `month`,
-                    label: `Mês inteiro`,
-                  },
-                ]}
-              />
-            </div>
-          </Panel>
+              <p className="text-xs text-ink/60 mt-2">
+                <Money cents={top.bal} className="text-ink" /> de{` `}
+                <Money cents={top.g.targetCents} />
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-ink/55">Nenhuma meta ativa.</p>
+          )}
+        </Panel>
 
-          <CardsSummary />
+        <CardsSummary />
 
-          <ReserveCard />
-
-          <Panel title="Resumo rápido" className="hidden lg:block">
-            <ul className="divide-y divide-line -my-1">
-              {[
-                {
-                  to: `/contas`,
-                  icon: ReceiptIcon,
-                  label: `Contas`,
-                  cents: cur.bills,
-                  extra: pending.length
-                    ? `${pending.length} em aberto`
-                    : `tudo pago`,
-                },
-                {
-                  to: `/entradas`,
-                  icon: ArrowDownLeftIcon,
-                  label: `Entradas no mês`,
-                  cents: cur.incomes,
-                },
-                {
-                  to: `/gastos`,
-                  icon: ArrowUpRightIcon,
-                  label: `Gastos no mês`,
-                  cents: cur.expenses,
-                },
-                {
-                  to: `/metas`,
-                  icon: PiggyBankIcon,
-                  label: `Guardado em metas`,
-                  cents: cur.goals,
-                },
-              ].map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="flex items-center gap-3 py-3 group"
-                  >
-                    <item.icon
-                      size={18}
-                      strokeWidth={2}
-                      className="text-ink/60"
-                    />
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-semibold">
-                        {item.label}
-                      </span>
-                      {item.extra && (
-                        <span className="block text-[11px] text-ink/50">
-                          {item.extra}
-                        </span>
-                      )}
-                    </span>
-                    <Money cents={item.cents} className="text-sm" />
-                    <ChevronRightIcon
-                      size={16}
-                      className="text-ink/40 group-hover:text-ink transition-colors"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </div>
+        <ReserveCard />
       </div>
     </div>
   );
