@@ -240,16 +240,17 @@ function useHiddenValues() {
 // Número do mês com variação em relação ao mês anterior
 function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }) {
   return (
-    <div className="box-strong p-3 sm:p-4 min-w-0">
-      <span className="size-9 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] mb-2">
+    // celular: uma linha por número (ícone, nome, valor e variação); telas maiores: cartão
+    <div className="box-strong p-3 sm:p-4 min-w-0 flex items-center gap-3 sm:block">
+      <span className="size-9 shrink-0 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] sm:mb-2">
         <Icon size={18} strokeWidth={2} />
       </span>
-      <span className="block text-xs font-semibold text-ink/55">{label}</span>
-      <span className="block num font-bold text-[15px] sm:text-lg truncate">
+      <span className="block text-xs font-semibold text-ink/55 flex-1 sm:flex-none">{label}</span>
+      <span className="block num font-bold text-base sm:text-lg whitespace-nowrap">
         {hidden ? `R$ ••••` : formatMoney(cents)}
       </span>
       {!hidden && (
-        <span className="block mt-1">
+        <span className="block sm:mt-1">
           <ChangeBadge prev={prev} cur={cents} goodWhenUp={goodWhenUp} />
         </span>
       )}
@@ -501,7 +502,7 @@ export function DashboardPage() {
 
       {/* Coluna 2: números do mês, categorias, regra e fluxo */}
       <div className="space-y-5 min-w-0">
-        <section data-tour="numeros" className="grid grid-cols-3 gap-3">
+        <section data-tour="numeros" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <MiniStat icon={ArrowDownLeftIcon} label="Entradas" cents={cur.incomes} prev={prev.incomes} goodWhenUp hidden={hidden} />
           <MiniStat icon={ReceiptIcon} label="Contas" cents={cur.bills} prev={prev.bills} hidden={hidden} />
           <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />

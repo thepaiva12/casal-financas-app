@@ -592,10 +592,10 @@ export function SettingsPage() {
                     role="radio"
                     aria-checked={on}
                     onClick={() => setMyColor(item2.key)}
-                    className={`relative box !rounded-2xl p-4 flex items-center gap-3 text-left transition ${on ? `ring-2 ring-[var(--navy-2)]` : `opacity-80 hover:opacity-100`}`}
+                    className={`relative box !rounded-2xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3 text-left transition ${on ? `ring-2 ring-[var(--navy-2)]` : `opacity-80 hover:opacity-100`}`}
                   >
                     <span
-                      className="size-9 shrink-0 rounded-full shadow-inner"
+                      className="size-7 sm:size-9 shrink-0 rounded-full shadow-inner"
                       style={{
                         background: `linear-gradient(135deg, ${item2.hex}, ${item2.hex}aa)`,
                       }}
