@@ -48,7 +48,7 @@ export function emergencyReserve(balance, monthlyCost, targetMonths = 6) {
 
 // Regras de orçamento sobre as entradas do mês.
 // Necessidades = essenciais + dívidas · Desejos = não essenciais + dia a dia (inclui cartão)
-// Futuro = investimento + o que foi guardado em metas · Dízimos e ofertas = grupo próprio
+// Futuro = investimento (metas não entram, como no caixa) · Dízimos e ofertas = grupo próprio
 export const BUDGET_RULES = {
   "50202010": {
     label: `50/20/20/10`,
@@ -57,7 +57,7 @@ export const BUDGET_RULES = {
     parts: [
       { key: `needs`, label: `Necessidades`, ideal: 50, max: true, groups: [`essential`, `debt`], legenda: `essenciais + dívidas` },
       { key: `wants`, label: `Desejos`, ideal: 20, max: true, groups: [`non-essential`, `daily`], legenda: `não essenciais + dia a dia` },
-      { key: `future`, label: `Futuro`, ideal: 20, max: false, groups: [`investment`], legenda: `investimento + metas` },
+      { key: `future`, label: `Futuro`, ideal: 20, max: false, groups: [`investment`], legenda: `investimento` },
       { key: `giving`, label: `Dízimos e ofertas`, ideal: 10, max: false, groups: [`giving`], legenda: `dízimo + ofertas` },
     ],
   },
@@ -68,7 +68,7 @@ export const BUDGET_RULES = {
     parts: [
       { key: `needs`, label: `Necessidades`, ideal: 50, max: true, groups: [`essential`, `debt`], legenda: `essenciais + dívidas` },
       { key: `wants`, label: `Desejos`, ideal: 30, max: true, groups: [`non-essential`, `daily`], legenda: `não essenciais + dia a dia` },
-      { key: `future`, label: `Futuro`, ideal: 20, max: false, groups: [`investment`, `giving`], legenda: `investimento + dízimos + metas` },
+      { key: `future`, label: `Futuro`, ideal: 20, max: false, groups: [`investment`, `giving`], legenda: `investimento + dízimos` },
     ],
   },
 };

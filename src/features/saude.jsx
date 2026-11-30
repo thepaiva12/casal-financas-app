@@ -166,7 +166,8 @@ export function RuleCard() {
     ? state.prefs.budgetRule
     : DEFAULT_PREFS.budgetRule;
   const regra = BUDGET_RULES[chave];
-  const partes = budgetRule(entradas, grupos, v.forecast.couple.goals, chave);
+  // metas não entram (como no caixa): Futuro = só o que foi gasto em investimento
+  const partes = budgetRule(entradas, grupos, 0, chave);
   const totalGasto = partes.reduce((t, p) => t + p.cents, 0);
   return (
     <Cartao
