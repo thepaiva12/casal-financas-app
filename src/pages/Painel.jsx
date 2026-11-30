@@ -66,7 +66,7 @@ function StatCard({ icon: Icon, label, cents, highlight }) {
 }
 function Panel({ title, icon: Icon, action, children, className = ``, tour }) {
   return (
-    <section className={`box-strong px-4 py-3 md:p-5 ${className}`} data-tour={tour}>
+    <section className={`box-strong p-4 md:p-5 ${className}`} data-tour={tour}>
       {(title || action) && (
         <div className="flex items-center justify-between gap-3 mb-2 md:mb-4">
           <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
@@ -383,14 +383,14 @@ export function DashboardPage() {
   const prevCash = prev.cash,
     abertas = pending.length;
   return (
-    <div className="space-y-1.5 md:space-y-5">
+    <div className="space-y-3 md:space-y-5">
       <BillsAlert />
-    <div className="grid gap-1.5 md:gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
+    <div className="grid gap-3 md:gap-5 xl:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_340px] items-start">
       {/* Coluna 1: saldo, orçamento e lançamentos */}
       <div className="contents xl:block xl:space-y-5 min-w-0">
         <section
           data-tour="kpis"
-          className="order-1 xl:order-none relative overflow-hidden box-strong px-4 py-3.5 md:p-5 max-md:!bg-[var(--navy)] max-md:!border-transparent max-md:text-white"
+          className="order-1 xl:order-none relative overflow-hidden box-strong p-4 md:p-5 max-md:!bg-[var(--navy)] max-md:!border-transparent max-md:text-white"
         >
           {/* brilho decorativo do cartão escuro (só no celular) */}
           <span
@@ -425,6 +425,7 @@ export function DashboardPage() {
               </span>
             )}
             <span className="max-md:hidden">em relação a {monthLabel(addMonths(month, -1))}</span>
+            <span className="md:hidden">vs {monthLabel(addMonths(month, -1)).slice(0, 3)}</span>
             <span className="w-full max-md:hidden">
               {`Entradas − contas − gastos · `}
               {abertas ? `${abertas} ${abertas === 1 ? `conta` : `contas`} em aberto` : `contas em dia`}
@@ -434,7 +435,7 @@ export function DashboardPage() {
           <div className="relative grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="btn btn-ink flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!py-2 max-md:![background:#fff] max-md:!text-[var(--navy)] max-md:!shadow-none"
+              className="btn btn-ink flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!py-3 max-md:![background:#fff] max-md:!text-[var(--navy)] max-md:!shadow-none"
               onClick={openNewExpense}
             >
               <PlusIcon size={16} strokeWidth={2.5} />
@@ -442,7 +443,7 @@ export function DashboardPage() {
             </button>
             <Link
               to="/contas"
-              className="btn flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!py-2 max-md:!bg-white/10 max-md:!border-white/25 max-md:!text-white max-md:!shadow-none"
+              className="btn flex items-center justify-center gap-1.5 whitespace-nowrap max-md:!py-3 max-md:!bg-white/10 max-md:!border-white/25 max-md:!text-white max-md:!shadow-none"
             >
               <ReceiptIcon size={16} />
               Ver contas
@@ -526,10 +527,38 @@ export function DashboardPage() {
 
       {/* Coluna 2: números do mês, categorias e metas */}
       <div className="contents xl:block xl:space-y-5 min-w-0">
-        <section data-tour="numeros" className="order-2 xl:order-none grid grid-cols-3 gap-2 sm:gap-3">
-          <MiniStat icon={ArrowDownLeftIcon} label="Entradas" cents={cur.incomes} prev={prev.incomes} goodWhenUp hidden={hidden} />
-          <MiniStat icon={ReceiptIcon} label="Contas" cents={cur.bills} prev={prev.bills} hidden={hidden} />
-          <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />
+        <section data-tour="numeros" className="order-2 xl:order-none">
+          {/* celular: uma linha por número, letra grande */}
+          <div className="sm:hidden box-strong px-4 py-1 divide-y divide-line">
+            {[
+              { icon: ArrowDownLeftIcon, label: `Entradas`, cents: cur.incomes, prev: prev.incomes, up: true, to: `/entradas` },
+              { icon: ReceiptIcon, label: `Contas`, cents: cur.bills, prev: prev.bills, up: false, to: `/contas` },
+              { icon: ArrowUpRightIcon, label: `Gastos`, cents: cur.expenses, prev: prev.expenses, up: false, to: `/gastos` },
+            ].map((n) => (
+              <Link key={n.label} to={n.to} className="flex items-center gap-3 py-3 active:opacity-70">
+                <span className="size-9 shrink-0 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
+                  <n.icon size={18} strokeWidth={2} />
+                </span>
+                <span className="flex-1 text-[15px] font-semibold">{n.label}</span>
+                <span className="text-right">
+                  <span className="block num text-base font-bold">
+                    {hidden ? `R$ ••••` : formatMoney(n.cents)}
+                  </span>
+                  {!hidden && (
+                    <span className="block text-xs">
+                      <ChangeBadge prev={n.prev} cur={n.cents} goodWhenUp={n.up} />
+                    </span>
+                  )}
+                </span>
+                <ChevronRightIcon size={16} className="text-ink/35 shrink-0" />
+              </Link>
+            ))}
+          </div>
+          <div className="hidden sm:grid grid-cols-3 gap-3">
+            <MiniStat icon={ArrowDownLeftIcon} label="Entradas" cents={cur.incomes} prev={prev.incomes} goodWhenUp hidden={hidden} />
+            <MiniStat icon={ReceiptIcon} label="Contas" cents={cur.bills} prev={prev.bills} hidden={hidden} />
+            <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />
+          </div>
         </section>
 
 
@@ -552,29 +581,23 @@ export function DashboardPage() {
           }
         >
           {topGoals.length ? (
-            <ul className="space-y-2.5 md:space-y-4">
+            <ul className="space-y-3.5 md:space-y-4">
               {topGoals.map(({ g, bal }, idx) => {
                 const pct = Math.min(100, Math.round((Math.max(bal, 0) / g.targetCents) * 100));
                 return (
                   <li
                     key={g.id}
-                    className={
-                      idx === 2
-                        ? `max-md:[@media(max-height:925px)]:hidden`
-                        : idx === 1
-                          ? `max-md:[@media(max-height:835px)]:hidden`
-                          : ``
-                    }
+                    className=""
                   >
                     <div className="flex items-center justify-between gap-2 mb-1 md:mb-1.5">
                       <span className="flex items-center gap-2 min-w-0">
-                        <span className="font-semibold truncate max-md:text-sm">{g.name}</span>
+                        <span className="font-semibold truncate">{g.name}</span>
                         <MemberTag uid={g.owner} />
                       </span>
                       <span className="num text-sm font-bold">{pct}%</span>
                     </div>
                     <ProgressBar value={bal} max={g.targetCents} label={g.name} />
-                    <p className="text-[11px] md:text-xs text-ink/60 mt-0.5 md:mt-1">
+                    <p className="text-xs text-ink/60 mt-1">
                       <Money cents={bal} className="text-ink" /> de <Money cents={g.targetCents} />
                       {g.targetMonth ? ` · até ${monthLabel(g.targetMonth)}` : ``}
                     </p>
