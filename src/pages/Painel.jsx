@@ -45,14 +45,6 @@ import {
 import { useMonth } from "../store/mes";
 import { openNewExpense } from "../lib/celular";
 import { useMonthData, useStore } from "../store/store";
-const GROUP_COLORS = {
-  essential: `var(--navy-2)`,
-  daily: `var(--glow)`,
-  "non-essential": `color-mix(in srgb, var(--navy-2) 45%, white)`,
-  investment: `var(--navy)`,
-  giving: `color-mix(in srgb, var(--glow) 55%, var(--navy))`,
-  debt: `color-mix(in srgb, var(--navy) 30%, white)`,
-};
 const shortDate = (iso) =>
   iso
     ? `${Number(iso.slice(8, 10))} ${monthLabel(iso.slice(0, 7)).slice(0, 3).toLowerCase()}`
@@ -150,50 +142,6 @@ function MonthBars({ month, numbers }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-function Donut({ slices, total }) {
-  const R = 52,
-    C = 2 * Math.PI * R;
-  let acc = 0;
-  return (
-    <div className="relative size-44 shrink-0">
-      <svg viewBox="0 0 140 140" className="size-full -rotate-90">
-        <circle
-          cx="70"
-          cy="70"
-          r={R}
-          fill="none"
-          strokeWidth="16"
-          stroke="color-mix(in srgb, var(--navy) 8%, transparent)"
-        />
-
-        {total > 0 &&
-          slices.map((item) => {
-            const len = (item.cents / total) * C;
-            const el = (
-              <circle
-                key={item.key}
-                cx="70"
-                cy="70"
-                r={R}
-                fill="none"
-                strokeWidth="16"
-                stroke={item.color}
-                strokeDasharray={`${Math.max(0, len - 2)} ${C}`}
-                strokeDashoffset={-acc}
-                strokeLinecap="round"
-              />
-            );
-            acc += len;
-            return el;
-          })}
-      </svg>
-      <div className="absolute inset-0 grid place-content-center text-center">
-        <Money cents={total} className="text-base" />
-        <span className="text-[11px] text-ink/55 font-semibold">Total</span>
-      </div>
     </div>
   );
 }
@@ -419,14 +367,6 @@ export function DashboardPage() {
     prev = numbers(addMonths(month, -1)).forecast.couple,
     spentTotal = cur.bills + cur.expenses,
     prevSpent = prev.bills + prev.expenses;
-  const byTarget = numbers(month).byTarget;
-  const slices = GROUP_ORDER.map((item) => ({
-    key: item,
-    label: GROUP_LABELS[item],
-    cents: byTarget.get(groupKey(item)) ?? 0,
-    color: GROUP_COLORS[item],
-  })).filter((item) => item.cents > 0);
-  const sliceTotal = slices.reduce((item, item2) => item + item2.cents, 0);
   const recent = [
     ...value.data.expenses
       .filter((item) => !item.deletedAt)
@@ -665,48 +605,6 @@ export function DashboardPage() {
           <MiniStat icon={ArrowUpRightIcon} label="Gastos" cents={cur.expenses} prev={prev.expenses} hidden={hidden} />
         </section>
 
-        <Panel
-          tour="gastos-mes"
-          title="Gastos por categoria"
-          icon={PieChartIcon}
-          action={
-            <Link to="/analise" className="btn btn-sm">
-              Análise
-            </Link>
-          }
-        >
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            <Donut slices={slices} total={sliceTotal} />
-            <ul className="space-y-2.5 min-w-0 flex-1 w-full">
-              {slices.map((item) => (
-                <li
-                  key={item.key}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <span
-                    className="size-3 rounded-full shrink-0"
-                    style={{
-                      background: item.color,
-                    }}
-                  />
-
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-semibold truncate">
-                      {item.label}
-                    </span>
-                    <span className="block text-[11px] text-ink/50">
-                      {Math.round((item.cents / sliceTotal) * 100)}%
-                    </span>
-                  </span>
-                  <Money cents={item.cents} className="text-xs" />
-                </li>
-              ))}
-              {slices.length === 0 && (
-                <li className="text-sm text-ink/55">Nada lançado ainda.</li>
-              )}
-            </ul>
-          </div>
-        </Panel>
 
         <RuleCard />
 

@@ -1,6 +1,15 @@
 import { PieChart as PieChartIcon, ShieldCheck as ShieldCheckIcon } from "lucide-react";
 import { Link } from "react-router";
 import { Money } from "../components/ui";
+import { Donut } from "../components/Rosca";
+
+// Cor de cada parte da regra (segue o tema)
+const COR_PARTE = {
+  needs: `var(--navy-2)`,
+  wants: `color-mix(in srgb, var(--navy-2) 45%, white)`,
+  future: `var(--glow)`,
+  giving: `color-mix(in srgb, var(--glow) 50%, var(--navy))`,
+};
 import { goalBalance } from "../lib/calculos";
 import { monthOf, today } from "../lib/datas";
 import {
@@ -22,13 +31,16 @@ const NIVEL = {
   otimo: { texto: `Ótimo: 6 meses ou mais guardados`, cor: `text-[var(--ok-fg)]` },
 };
 
-function Cartao({ icon: Icon, title, tour, children }) {
+function Cartao({ icon: Icon, title, tour, action, children }) {
   return (
     <section data-tour={tour} className="box p-5">
-      <h2 className="flex items-center gap-2 font-bold mb-3">
-        <Icon size={18} strokeWidth={2} className="text-[var(--navy-2)]" />
-        {title}
-      </h2>
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h2 className="flex items-center gap-2 font-bold">
+          <Icon size={18} strokeWidth={2} className="text-[var(--navy-2)]" />
+          {title}
+        </h2>
+        {action}
+      </div>
       {children}
     </section>
   );
@@ -155,8 +167,18 @@ export function RuleCard() {
     : DEFAULT_PREFS.budgetRule;
   const regra = BUDGET_RULES[chave];
   const partes = budgetRule(entradas, grupos, v.forecast.couple.goals, chave);
+  const totalGasto = partes.reduce((t, p) => t + p.cents, 0);
   return (
-    <Cartao icon={PieChartIcon} title={regra.nome} tour="regra">
+    <Cartao
+      icon={PieChartIcon}
+      title={`Gastos do mês · ${regra.nome}`}
+      tour="regra"
+      action={
+        <Link to="/analise" className="btn btn-sm">
+          Análise
+        </Link>
+      }
+    >
       {entradas <= 0 ? (
         <p className="text-sm text-ink/60">
           Lance as entradas do mês para ver a divisão.
@@ -166,39 +188,46 @@ export function RuleCard() {
           <p className="text-xs text-ink/55 -mt-1 mb-4">
             Das entradas do mês: {regra.resumo}.
           </p>
-          <div className="space-y-4">
-            {partes.map((p) => (
-              <div key={p.key}>
-                <div className="flex items-baseline justify-between text-sm">
-                  <span className="font-semibold">{p.label}</span>
-                  <span>
-                    <b className={p.ok ? `text-[var(--ok-fg)]` : `text-[var(--danger-fg)]`}>
-                      {p.pct}%
-                    </b>
-                    <span className="text-ink/45">
-                      {" "}
-                      / {p.max ? `até` : `mín.`} {p.ideal}%
+          <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+            <Donut
+              slices={partes.map((p) => ({ key: p.key, cents: p.cents, color: COR_PARTE[p.key] }))}
+              total={totalGasto}
+            />
+            <div className="space-y-3.5 flex-1 min-w-0 w-full">
+              {partes.map((p) => (
+                <div key={p.key}>
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="flex items-center gap-2 font-semibold min-w-0">
+                      <span className="size-3 rounded-full shrink-0" style={{ background: COR_PARTE[p.key] }} />
+                      <span className="truncate">{p.label}</span>
                     </span>
-                  </span>
-                </div>
-                <div className="relative mt-1.5">
-                  <div className={`bar ${p.ok ? `` : `bar-over`}`}>
-                    <div style={{ width: `${Math.min(100, p.pct)}%` }} />
+                    <span className="whitespace-nowrap">
+                      <Money cents={p.cents} className="text-sm" />{" "}
+                      <b className={p.ok ? `text-[var(--ok-fg)]` : `text-[var(--danger-fg)]`}>{p.pct}%</b>
+                      <span className="text-ink/45 text-xs">
+                        {" "}/ {p.max ? `até` : `mín.`} {p.ideal}%
+                      </span>
+                    </span>
                   </div>
-                  <span
-                    className="absolute -top-1 h-4 border-l-2 border-dashed border-ink/40"
-                    style={{ left: `${p.ideal}%` }}
-                  />
+                  <div className="relative mt-1.5">
+                    <div className={`bar ${p.ok ? `` : `bar-over`}`}>
+                      <div style={{ width: `${Math.min(100, p.pct)}%` }} />
+                    </div>
+                    <span
+                      className="absolute -top-1 h-4 border-l-2 border-dashed border-ink/40"
+                      style={{ left: `${p.ideal}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-ink/50 mt-1 flex justify-between gap-2">
+                    <span>
+                      {p.max ? `máx. ` : `mín. `}
+                      <Money cents={p.idealCents} />
+                    </span>
+                    <span className="truncate">{p.legenda}</span>
+                  </p>
                 </div>
-                <p className="text-[11px] text-ink/50 mt-1 flex justify-between">
-                  <span>
-                    <Money cents={p.cents} /> de <Money cents={p.idealCents} />{" "}
-                    {p.max ? `no máximo` : `no mínimo`}
-                  </span>
-                  <span>{p.legenda}</span>
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </>
       )}
