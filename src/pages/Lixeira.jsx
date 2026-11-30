@@ -19,10 +19,6 @@ export const TRASH_COLLECTIONS = [
     label: `Meta`,
   },
   {
-    coll: `goalMovements`,
-    label: `Movimento de meta`,
-  },
-  {
     coll: `cardPurchases`,
     label: `Compra no cartão`,
   },
@@ -90,6 +86,11 @@ export function TrashPage() {
                   if (coll === `expenses`)
                     for (const mov of state.goalMovements)
                       if (mov.expenseId === item.id && mov.deletedAt)
+                        restore(`goalMovements`, mov.id);
+                  // meta: volta junto o saldo guardado nela
+                  if (coll === `goals`)
+                    for (const mov of state.goalMovements)
+                      if (mov.goalId === item.id && mov.deletedAt)
                         restore(`goalMovements`, mov.id);
                   if (coll === `goalMovements` && item.expenseId) {
                     const gasto = state.expenses.find(

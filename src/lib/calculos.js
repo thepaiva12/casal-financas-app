@@ -104,12 +104,7 @@ export function personBreakdown(e, t, n) {
       r[i.sources?.[t] ?? `salary`].other += e;
     }
   }
-  for (let n of notDeleted(e.goalMovements ?? [])) {
-    let e = n.shares[t];
-    if (e && n.kind !== `spend`) {
-      r[n.sources?.[t] ?? `salary`].other += n.kind === `deposit` ? e : -e;
-    }
-  }
+  // Metas não descontam da sobra (o guardado é o que já está na conta)
   // Se no mês a pessoa só tem um tipo de entrada (ex.: só freela),
   // o que estava marcado para sair do outro tipo sai deste.
   for (let [semEntrada, comEntrada] of [

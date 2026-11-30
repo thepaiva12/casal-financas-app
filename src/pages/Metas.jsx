@@ -23,9 +23,7 @@ import {
   goalBalance,
   goalPlan,
   goalStatus,
-  isValidInstallment,
 } from "../lib/calculos";
-import { DAILY_CATEGORY_ID } from "../lib/categorias";
 import {
   addMonths,
   currentMonth,
@@ -34,9 +32,8 @@ import {
   monthOf,
   today,
 } from "../lib/datas";
-import { formatMoney, parseMoney } from "../lib/dinheiro";
+import { parseMoney } from "../lib/dinheiro";
 import { computeShares } from "../lib/divisao";
-import { useMonth } from "../store/mes";
 import { useMemberName, useMonthData, useStore } from "../store/store";
 import { ReserveCard } from "../features/saude";
 export const GOAL_STATUS_LABELS = {
@@ -82,13 +79,35 @@ function ResumoItem({ icon: Icon, label, cents }) {
   );
 }
 
+// Grava "quanto já tenho guardado": registra só a diferença para o saldo atual
+export function useSetSaved() {
+  const { state, members, create } = useStore(),
+    mes = monthOf(today()),
+    dados = useMonthData(mes);
+  return (goal, novo, saldoAtual) => {
+    const diff = novo - saldoAtual;
+    if (!diff) return;
+    const valor = Math.abs(diff),
+      quem = goal.owner === `both` ? `both` : goal.owner;
+    create(`goalMovements`, {
+      goalId: goal.id,
+      kind: diff > 0 ? `deposit` : `return`,
+      amountCents: valor,
+      shares: computeShares(valor, quem, goal.split, members, dados.incomes),
+      sources: null,
+      date: today(),
+      month: mes,
+      expenseId: null,
+    });
+  };
+}
+
 const pctDe = (v, alvo) => (alvo > 0 ? Math.min(100, Math.round((Math.max(v, 0) / alvo) * 100)) : 0);
 
 export function GoalsPage() {
   let { state, members } = useStore(),
     [value, value2] = useState(`all`),
     [isOpen, isOpen2] = useState(false),
-    [selectedItem, selectedItem2] = useState(null),
     [editando, setEditando] = useState(null),
     [aberta, setAberta] = useState(null),
     value3 = currentMonth(),
@@ -242,7 +261,6 @@ export function GoalsPage() {
           goal={metaAberta}
           balance={value4(metaAberta.id)}
           onClose={() => setAberta(null)}
-          onMove={(kind) => selectedItem2({ goal: metaAberta, kind })}
           onEdit={() => setEditando(metaAberta)}
         />
       )}
@@ -254,34 +272,32 @@ export function GoalsPage() {
           onClose={() => setEditando(null)}
         />
       )}
-      {selectedItem && (
-        <GoalMovementDialog
-          goal={selectedItem.goal}
-          kind={selectedItem.kind}
-          balance={value4(selectedItem.goal.id)}
-          onClose={() => selectedItem2(null)}
-        />
-      )}
     </div>
   );
 }
 
 // Janela da meta: progresso, números, prazo e ações
-function GoalDetailDialog({ goal, balance, onClose, onMove, onEdit }) {
-  const { remove } = useStore(),
+function GoalDetailDialog({ goal, balance, onClose, onEdit }) {
+  const { state, remove } = useStore(),
+    setSaved = useSetSaved(),
     [erro, setErro] = useState(null),
+    [salvo, setSalvo] = useState(false),
+    [valor, setValor] = useState(centsToField(Math.max(balance, 0))),
     mes = currentMonth(),
     falta = Math.max(goal.targetCents - Math.max(balance, 0), 0),
     p = pctDe(balance, goal.targetCents),
     status = goalStatus(goal.targetCents, balance, goal.startMonth, mes, goal.targetMonth),
     plano = goal.targetMonth ? goalPlan(goal.targetCents, balance, mes, goal.targetMonth) : null;
+  function salvarGuardado() {
+    const v = valor.trim() === `` || /^0+(,0*)?$/.test(valor.trim()) ? 0 : parseMoney(valor);
+    if (v === null) return setErro(`Digite o valor guardado, como 450,00`);
+    setErro(null);
+    setSaved(goal, v, balance);
+    setSalvo(true);
+  }
   function excluir() {
-    if (balance > 0)
-      return setErro(
-        `Esta meta ainda tem ${formatMoney(balance)} guardados. Use “Devolver ao caixa” ou “Usar na compra” para zerar antes de excluir.`,
-      );
     if (!confirm(`Excluir a meta “${goal.name}”? Ela vai para a Lixeira.`)) return;
-    remove(`goals`, goal.id);
+    excluirMeta(remove, goal, state.goalMovements);
     onClose();
   }
   const Num = ({ icon: Icon, label, children }) => (
@@ -342,19 +358,30 @@ function GoalDetailDialog({ goal, balance, onClose, onMove, onEdit }) {
         </p>
       )}
       {erro && <p className="text-sm font-semibold text-[var(--danger-fg)] mb-3">{erro}</p>}
-      <div className="grid grid-cols-2 gap-2">
-        <button className="btn btn-ink col-span-2 flex items-center justify-center gap-1" onClick={() => onMove(`deposit`)}>
-          <PlusIcon size={16} strokeWidth={2.5} />
-          {` Guardar`}
-        </button>
-        <button className="btn" onClick={() => onMove(`spend`)} disabled={balance <= 0}>
-          Usar na compra
-        </button>
-        <button className="btn" onClick={() => onMove(`return`)} disabled={balance <= 0}>
-          Devolver ao caixa
-        </button>
+      <div className="box p-3 mb-3">
+        <label className="label block mb-1" htmlFor={`guardado-${goal.id}`}>
+          Quanto já tenho guardado
+        </label>
+        <div className="flex gap-2">
+          <input
+            id={`guardado-${goal.id}`}
+            className="field num flex-1"
+            inputMode="decimal"
+            placeholder="0,00"
+            value={valor}
+            onChange={(e) => {
+              setValor(e.target.value);
+              setErro(null);
+              setSalvo(false);
+            }}
+            onKeyDown={(e) => e.key === `Enter` && salvarGuardado()}
+          />
+          <button className="btn btn-ink" onClick={salvarGuardado}>
+            {salvo ? `Salvo ✓` : `Salvar`}
+          </button>
+        </div>
       </div>
-      <div className="flex gap-2 mt-2">
+      <div className="flex gap-2">
         <button className="btn flex-1 flex items-center justify-center gap-1" onClick={onEdit}>
           <PencilIcon size={15} />
           {` Editar meta`}
@@ -371,11 +398,19 @@ function GoalDetailDialog({ goal, balance, onClose, onMove, onEdit }) {
     </Modal>
   );
 }
+// Excluir meta: o saldo dela vai junto para a Lixeira (volta se restaurar)
+export function excluirMeta(remove, goal, movimentos) {
+  remove(`goals`, goal.id);
+  for (const m of movimentos) if (m.goalId === goal.id && !m.deletedAt) remove(`goalMovements`, m.id);
+}
+
 // valor em centavos no formato do campo (1234,56)
 const centsToField = (c) => (c / 100).toFixed(2).replace(`.`, `,`);
 
 export function NewGoalDialog({ onClose, goal = null, balance = 0 }) {
   let { state, members, create, update, remove } = useStore(),
+    setSaved = useSetSaved(),
+    [guardadoTxt, setGuardadoTxt] = useState(goal ? centsToField(Math.max(balance, 0)) : ``),
     value = useMemberName(),
     // ao editar, o prazo conta a partir do mês em que a meta começou
     value2 = goal?.startMonth ?? currentMonth(),
@@ -413,23 +448,26 @@ export function NewGoalDialog({ onClose, goal = null, balance = 0 }) {
           : null,
       monthlyPlanCents: value14?.monthly ?? null,
     };
-    if (goal) update(`goals`, goal.id, dados);
-    else
-      create(`goals`, {
+    const t = guardadoTxt.trim(),
+      guardado = t === `` || /^0+(,0*)?$/.test(t) ? 0 : parseMoney(t);
+    if (guardado === null) return selectedItem2(`Valor guardado inválido, como 450,00`);
+    if (goal) {
+      update(`goals`, goal.id, dados);
+      setSaved({ ...goal, ...dados }, guardado, balance);
+    } else {
+      const nova = create(`goals`, {
         ...dados,
         icon: null,
         startMonth: value2,
         status: `active`,
       });
+      if (guardado > 0 && nova?.id) setSaved({ id: nova.id, ...dados }, guardado, 0);
+    }
     onClose();
   }
   function excluir() {
-    if (balance > 0)
-      return selectedItem2(
-        `Esta meta ainda tem ${formatMoney(balance)} guardados. Use “Devolver ao caixa” ou “Usar na compra” para zerar antes de excluir.`,
-      );
     if (!confirm(`Excluir a meta “${goal.name}”? Ela vai para a Lixeira.`)) return;
-    remove(`goals`, goal.id);
+    excluirMeta(remove, goal, state.goalMovements);
     onClose();
   }
   return (
@@ -444,6 +482,15 @@ export function NewGoalDialog({ onClose, goal = null, balance = 0 }) {
             value4(event.target.value);
             return selectedItem2(null);
           }}
+        />
+      </Field>
+      <Field label="Quanto já tenho guardado">
+        <input
+          className="field num"
+          inputMode="decimal"
+          placeholder="0,00"
+          value={guardadoTxt}
+          onChange={(event) => setGuardadoTxt(event.target.value)}
         />
       </Field>
       <Field label="Valor alvo">
@@ -507,163 +554,6 @@ export function NewGoalDialog({ onClose, goal = null, balance = 0 }) {
           Excluir meta
         </button>
       )}
-    </Modal>
-  );
-}
-export function GoalMovementDialog({ goal, kind, balance, onClose }) {
-  let { state, members, create } = useStore(),
-    { month } = useMonth(),
-    value = today(),
-    value2 = monthOf(value),
-    value3 = useMonthData(value2),
-    [value4, value5] = useState(``),
-    [name, name2] = useState(goal.name),
-    [selectedItem, selectedItem2] = useState(null),
-    value6 = parseMoney(value4),
-    value7 = goal.owner === `both` ? `both` : goal.owner,
-    result = useMemo(
-      () =>
-        value6 === null
-          ? null
-          : computeShares(value6, value7, goal.split, members, value3.incomes),
-      [value6, value7, goal.split, members, value3.incomes],
-    ),
-    ee = {
-      deposit: `Guardar em ${goal.name}`,
-      spend: `Usar ${goal.name} na compra`,
-      return: `Devolver de ${goal.name}`,
-    }[kind],
-    te = value7 === `both` ? [...members] : [value7],
-    [ne, re] = useState(() =>
-      Object.fromEntries(te.map((item) => [item, `salary`])),
-    );
-  function value8() {
-    if (value6 === null || !result)
-      return selectedItem2(`Digite um valor válido`);
-    if (kind !== `deposit` && !isValidInstallment(balance, value6))
-      return selectedItem2(`Valor maior que o saldo da meta`);
-    let value9 = null;
-    if (kind === `spend`) {
-      value9 = create(`expenses`, {
-        amountCents: value6,
-        description: name.trim() || goal.name,
-        categoryId: DAILY_CATEGORY_ID,
-        spentBy: goal.owner === `both` ? state.me : goal.owner,
-        kind: goal.owner === `both` ? `household` : `personal`,
-        shares: result,
-        date: value,
-        month: value2,
-        fundedByGoal: goal.id,
-      }).id;
-    }
-    create(`goalMovements`, {
-      goalId: goal.id,
-      kind: kind,
-      amountCents: value6,
-      shares: result,
-      sources: kind === `spend` ? null : ne,
-      date: value,
-      month: value2,
-      expenseId: value9,
-    });
-    onClose();
-  }
-  let ie =
-    result && kind === `deposit`
-      ? result
-      : result && kind === `return`
-        ? Object.fromEntries(
-            Object.entries(result).map(([item, item2]) => [item, -item2]),
-          )
-        : null;
-  return (
-    <Modal title={ee} onClose={onClose}>
-      <p className="text-sm mb-3">
-        {`Saldo da meta: `}
-        <Money cents={balance} />
-      </p>
-      <Field label="Valor" error={selectedItem}>
-        <input
-          className="field num text-2xl"
-          inputMode="decimal"
-          placeholder="0,00"
-          autoFocus
-          value={value4}
-          onChange={(event) => {
-            value5(event.target.value);
-            return selectedItem2(null);
-          }}
-        />
-      </Field>
-      {kind === `spend` && (
-        <Field label="O que comprou">
-          <input
-            className="field"
-            value={name}
-            onChange={(event) => name2(event.target.value)}
-          />
-        </Field>
-      )}
-      {kind !== `spend` && (
-        <div className="mb-3">
-          <span className="label block mb-1">
-            {kind === `deposit` ? `Sai de` : `Volta para`}
-          </span>
-          {te.map((item) => (
-            <div key={item} className="flex items-center gap-2 mb-1">
-              {members.length > 1 && (
-                <span className="w-16 shrink-0">
-                  <MemberTag uid={item} />
-                </span>
-              )}
-              <div className="flex-1">
-                <SegmentedControl
-                  label={`Centro de custo de ${state.household.memberNames[item]}`}
-                  value={ne[item] ?? `salary`}
-                  onChange={(item2) =>
-                    re((item3) => ({
-                      ...item3,
-                      [item]: item2,
-                    }))
-                  }
-                  options={[
-                    {
-                      value: `salary`,
-                      label: `Salário`,
-                    },
-                    {
-                      value: `freelance`,
-                      label: `Freela`,
-                    },
-                  ]}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {ie && (
-        <LeftoverForecast
-          rows={value3.preview(ie)}
-          monthName={monthLabel(value2)}
-        />
-      )}
-      {kind === `spend` && (
-        <p className="text-xs mb-3">
-          O gasto é pago pela meta: não desconta do caixa nem da semana, porque
-          o dinheiro já foi separado.
-        </p>
-      )}
-      {month !== value2 && (
-        <p className="text-xs mb-3">
-          {`Movimento lançado em `}
-          {monthLabel(value2)}
-          {` (mês atual).`}
-        </p>
-      )}
-      <button className="btn btn-ink w-full" onClick={value8}>
-        Confirmar
-      </button>
     </Modal>
   );
 }
