@@ -270,7 +270,7 @@ const MOBILE_STEPS = [
     screen: `Início`,
     target: [`mobile-caixa`],
     title: `Caixa do mês`,
-    text: `Quanto sobra para o casal: entradas menos contas, gastos e metas.`,
+    text: `Quanto sobra para o casal: entradas menos contas e gastos.`,
   },
   {
     route: `/`,

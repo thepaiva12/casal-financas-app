@@ -1,4 +1,13 @@
-import { Pencil as PencilIcon, Plus as PlusIcon } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  Layers as LayersIcon,
+  Pencil as PencilIcon,
+  PiggyBank as GoalIcon,
+  Plus as PlusIcon,
+  Target as TargetIcon,
+  Trash2 as TrashIcon,
+  Wallet as WalletIcon,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { LeftoverForecast } from "../components/Previsao";
 import {
@@ -36,12 +45,52 @@ export const GOAL_STATUS_LABELS = {
   reached: `✓ Atingida`,
   "no-deadline": `Sem prazo`,
 };
+// Anel de progresso (SVG) com a cor de destaque do tema
+function ProgressRing({ pct, size = 64 }) {
+  const r = (size - 8) / 2,
+    c = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} className="shrink-0 -rotate-90" aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="6" stroke="var(--sky)" />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        strokeWidth="6"
+        strokeLinecap="round"
+        stroke="var(--navy-2)"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - Math.min(100, pct) / 100)}
+        className="transition-all duration-500"
+      />
+    </svg>
+  );
+}
+
+function ResumoItem({ icon: Icon, label, cents }) {
+  return (
+    <div className="flex items-center gap-3 min-w-0">
+      <span className="size-10 shrink-0 rounded-2xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
+        <Icon size={20} strokeWidth={2} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-xs font-semibold text-ink/55">{label}</span>
+        <Money cents={cents} className="text-base sm:text-xl" />
+      </span>
+    </div>
+  );
+}
+
+const pctDe = (v, alvo) => (alvo > 0 ? Math.min(100, Math.round((Math.max(v, 0) / alvo) * 100)) : 0);
+
 export function GoalsPage() {
   let { state, members } = useStore(),
     [value, value2] = useState(`all`),
     [isOpen, isOpen2] = useState(false),
     [selectedItem, selectedItem2] = useState(null),
     [editando, setEditando] = useState(null),
+    [aberta, setAberta] = useState(null),
     value3 = currentMonth(),
     items = state.goals.filter(
       (item) =>
@@ -62,6 +111,16 @@ export function GoalsPage() {
             (item3.kind === `deposit` ? 1 : -1) * (item3.shares[item] ?? 0),
           0,
         );
+  // Soma das metas ativas (respeita o filtro)
+  const alvo = items.reduce((t, g) => t + g.targetCents, 0),
+    guardado = items.reduce(
+      (t, g) => t + Math.min(Math.max(value4(g.id), 0), g.targetCents),
+      0,
+    ),
+    falta = Math.max(alvo - guardado, 0),
+    pct = pctDe(guardado, alvo),
+    // a janela de detalhe sempre mostra a versão atual da meta
+    metaAberta = aberta ? state.goals.find((g) => g.id === aberta && !g.deletedAt) : null;
   return (
     <div>
       <PageHeader
@@ -77,203 +136,116 @@ export function GoalsPage() {
       >
         Metas
       </PageHeader>
-      <div className="mb-4 max-w-xl">
-        <ReserveCard />
-      </div>
-      <div data-tour="metas-saldos" className="grid grid-cols-3 gap-3 mb-4">
-        {members.map((item) => (
-          <div key={item} className="box p-3">
-            <p className="label mb-1">
-              <MemberTag uid={item} />
-            </p>
-            <Money cents={value5(item)} />
-          </div>
-        ))}
-        <div className="box-strong p-3">
-          <p className="label mb-1">{members.length > 1 ? `Casal` : `Total`}</p>
-          <Money
-            cents={members.reduce((item, item2) => item + value5(item2), 0)}
+
+      <section
+        data-tour="metas-soma"
+        className="box-strong p-4 sm:p-5 mb-4 grid grid-cols-2 lg:grid-cols-4 gap-4 items-center"
+      >
+        <ResumoItem icon={TargetIcon} label="Objetivo total" cents={alvo} />
+        <ResumoItem icon={LayersIcon} label="Guardado" cents={guardado} />
+        <ResumoItem icon={WalletIcon} label="Falta" cents={falta} />
+        <div className="flex items-center gap-3">
+          <span className="relative grid place-items-center">
+            <ProgressRing pct={pct} />
+            <span className="absolute text-sm font-bold num">{pct}%</span>
+          </span>
+          <span>
+            <span className="block text-xs font-semibold text-ink/55">Progresso geral</span>
+            <span className="text-sm font-semibold text-[var(--navy-2)]">
+              {`${items.length} ${items.length === 1 ? `meta` : `metas`}`}
+            </span>
+          </span>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="w-full sm:w-96">
+          <SegmentedControl
+            label="Filtro"
+            value={value}
+            onChange={value2}
+            options={[
+              { value: `all`, label: `Todas` },
+              ...members.map((item) => ({
+                value: item,
+                label: state.household.memberNames[item],
+              })),
+              ...(members.length > 1 ? [{ value: `both`, label: `Casal` }] : []),
+            ]}
           />
         </div>
+        <div data-tour="metas-saldos" className="flex flex-wrap gap-2 text-sm">
+          {members.map((item) => (
+            <span key={item} className="box px-3 py-1.5 flex items-center gap-2">
+              <MemberTag uid={item} />
+              <Money cents={value5(item)} />
+            </span>
+          ))}
+          {members.length > 1 && (
+            <span className="box-strong px-3 py-1.5 flex items-center gap-2">
+              <span className="text-xs font-semibold text-ink/55">Casal</span>
+              <Money cents={members.reduce((t, m) => t + value5(m), 0)} />
+            </span>
+          )}
+        </div>
       </div>
-      <div className="max-w-md mb-4">
-        <SegmentedControl
-          label="Filtro"
-          value={value}
-          onChange={value2}
-          options={[
-            {
-              value: `all`,
-              label: `Todas`,
-            },
-            ...members.map((item) => ({
-              value: item,
-              label: state.household.memberNames[item],
-            })),
-            ...(members.length > 1
-              ? [
-                  {
-                    value: `both`,
-                    label: `Casal`,
-                  },
-                ]
-              : []),
-          ]}
-        />
-      </div>
-      {items.length > 0 &&
-        (() => {
-          // Soma das metas ativas (respeita o filtro)
-          const alvo = items.reduce((t, g) => t + g.targetCents, 0),
-            guardado = items.reduce(
-              (t, g) => t + Math.min(Math.max(value4(g.id), 0), g.targetCents),
-              0,
-            ),
-            falta = Math.max(alvo - guardado, 0),
-            pct = alvo ? Math.min(100, Math.round((guardado / alvo) * 100)) : 0;
-          return (
-            <section data-tour="metas-soma" className="box-strong p-3 mb-4">
-              <p className="label mb-2">
-                {`Soma das metas · ${items.length} ${items.length === 1 ? `meta` : `metas`}`}
-              </p>
-              <div className="grid grid-cols-3 gap-3 mb-2">
-                <div>
-                  <p className="text-xs text-ink/60">Objetivo</p>
-                  <Money cents={alvo} />
-                </div>
-                <div>
-                  <p className="text-xs text-ink/60">Guardado</p>
-                  <Money cents={guardado} />
-                </div>
-                <div>
-                  <p className="text-xs text-ink/60">Falta</p>
-                  <Money cents={falta} />
-                </div>
-              </div>
-              <ProgressBar value={guardado} max={alvo} label="Soma das metas" />
-              <p className="text-sm mt-1 num">{pct}% concluído</p>
-            </section>
-          );
-        })()}
-      <div className="space-y-4">
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => {
-          let value6 = value4(item.id),
-            value7 = goalStatus(
-              item.targetCents,
-              value6,
-              item.startMonth,
-              value3,
-              item.targetMonth,
-            ),
-            value8 = item.targetMonth
-              ? goalPlan(item.targetCents, value6, value3, item.targetMonth)
-              : null;
+          let saldo = value4(item.id),
+            p = pctDe(saldo, item.targetCents),
+            status = goalStatus(item.targetCents, saldo, item.startMonth, value3, item.targetMonth);
           return (
-            <section key={item.id} className="box p-3">
-              <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-                <span className="flex items-center gap-2 font-bold">
-                  {item.name}
-                  {` `}
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setAberta(item.id)}
+              aria-label={`Abrir meta ${item.name}`}
+              className="box-strong p-4 flex gap-4 items-center text-left w-full transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-[var(--navy-2)]"
+            >
+              <span className="size-16 shrink-0 rounded-2xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
+                <GoalIcon size={28} strokeWidth={1.8} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 mb-1">
                   <MemberTag uid={item.owner} />
+                  {status === `behind` && <span className="tag tag-danger">Atrasada</span>}
+                  {status === `reached` && <span className="tag tag-ok">✓ Atingida</span>}
                 </span>
-                <span
-                  className={`tag ${value7 === `behind` ? `tag-danger` : value7 === `no-deadline` ? `tag-dashed` : `tag-ok`}`}
-                >
-                  {GOAL_STATUS_LABELS[value7]}
-                </span>
-              </div>
-              <ProgressBar
-                value={value6}
-                max={item.targetCents}
-                label={item.name}
-              />
-              <div className="flex flex-wrap justify-between text-sm mt-2 gap-2">
-                <span>
-                  <Money cents={value6} />
+                <span className="block font-bold truncate">{item.name}</span>
+                <span className="block text-sm mb-2">
+                  <Money cents={saldo} className="text-[var(--navy-2)]" />
                   {` de `}
                   <Money cents={item.targetCents} />
-                  {` · `}
-                  {Math.min(100, Math.round((value6 / item.targetCents) * 100))}
-                  %
                 </span>
-                <span className="text-xs">
-                  {item.targetMonth
-                    ? `até ${monthLabel(item.targetMonth)}`
-                    : `sem prazo`}
-                  {value8 && value8.monthly > 0 && (
-                    <>
-                      {` `}
-                      {`· guarde `}
-                      <Money cents={value8.monthly} />
-                      {`/mês (≈ `}
-                      <Money cents={value8.weekly} />
-                      /sem)
-                    </>
-                  )}
-                  {!value8 && item.monthlyPlanCents && (
-                    <>
-                      {` `}
-                      {`· plano `}
-                      <Money cents={item.monthlyPlanCents} />
-                      /mês
-                    </>
-                  )}
+                <span className="flex items-center gap-2">
+                  <span className="flex-1">
+                    <ProgressBar value={saldo} max={item.targetCents} label={item.name} />
+                  </span>
+                  <span className="text-xs font-bold num w-9 text-right">{p}%</span>
                 </span>
-              </div>
-              <div className="flex flex-wrap gap-2 mt-3">
-                <button
-                  className="btn btn-sm btn-ink"
-                  onClick={() =>
-                    selectedItem2({
-                      goal: item,
-                      kind: `deposit`,
-                    })
-                  }
-                >
-                  Guardar
-                </button>
-                <button
-                  className="btn btn-sm"
-                  onClick={() =>
-                    selectedItem2({
-                      goal: item,
-                      kind: `spend`,
-                    })
-                  }
-                  disabled={value6 <= 0}
-                >
-                  Usar na compra
-                </button>
-                <button
-                  className="btn btn-sm"
-                  onClick={() =>
-                    selectedItem2({
-                      goal: item,
-                      kind: `return`,
-                    })
-                  }
-                  disabled={value6 <= 0}
-                >
-                  Devolver ao caixa
-                </button>
-                <button
-                  className="btn btn-sm flex items-center gap-1 ml-auto"
-                  onClick={() => setEditando(item)}
-                  aria-label={`Editar ${item.name}`}
-                >
-                  <PencilIcon size={14} />
-                  {` Editar`}
-                </button>
-              </div>
-            </section>
+              </span>
+            </button>
           );
         })}
-        {items.length === 0 && (
-          <p className="box p-4">
-            Nenhuma meta ativa. Crie uma, como “Tênis novo”.
-          </p>
-        )}
       </div>
+      {items.length === 0 && (
+        <p className="box p-4">Nenhuma meta ativa. Crie uma, como “Tênis novo”.</p>
+      )}
+
+      <div className="mt-6 max-w-xl">
+        <ReserveCard />
+      </div>
+
+      {metaAberta && (
+        <GoalDetailDialog
+          goal={metaAberta}
+          balance={value4(metaAberta.id)}
+          onClose={() => setAberta(null)}
+          onMove={(kind) => selectedItem2({ goal: metaAberta, kind })}
+          onEdit={() => setEditando(metaAberta)}
+        />
+      )}
       {isOpen && <NewGoalDialog onClose={() => isOpen2(false)} />}
       {editando && (
         <NewGoalDialog
@@ -291,6 +263,112 @@ export function GoalsPage() {
         />
       )}
     </div>
+  );
+}
+
+// Janela da meta: progresso, números, prazo e ações
+function GoalDetailDialog({ goal, balance, onClose, onMove, onEdit }) {
+  const { remove } = useStore(),
+    [erro, setErro] = useState(null),
+    mes = currentMonth(),
+    falta = Math.max(goal.targetCents - Math.max(balance, 0), 0),
+    p = pctDe(balance, goal.targetCents),
+    status = goalStatus(goal.targetCents, balance, goal.startMonth, mes, goal.targetMonth),
+    plano = goal.targetMonth ? goalPlan(goal.targetCents, balance, mes, goal.targetMonth) : null;
+  function excluir() {
+    if (balance > 0)
+      return setErro(
+        `Esta meta ainda tem ${formatMoney(balance)} guardados. Use “Devolver ao caixa” ou “Usar na compra” para zerar antes de excluir.`,
+      );
+    if (!confirm(`Excluir a meta “${goal.name}”? Ela vai para a Lixeira.`)) return;
+    remove(`goals`, goal.id);
+    onClose();
+  }
+  const Num = ({ icon: Icon, label, children }) => (
+    <div className="flex items-center gap-3">
+      <span className="size-9 shrink-0 rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)]">
+        <Icon size={18} strokeWidth={2} />
+      </span>
+      <span>
+        <span className="block text-xs text-ink/55">{label}</span>
+        <span className="font-bold">{children}</span>
+      </span>
+    </div>
+  );
+  return (
+    <Modal title={goal.name} onClose={onClose}>
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <MemberTag uid={goal.owner} />
+        <span
+          className={`tag ${status === `behind` ? `tag-danger` : status === `no-deadline` ? `tag-dashed` : `tag-ok`}`}
+        >
+          {GOAL_STATUS_LABELS[status]}
+        </span>
+      </div>
+      <div className="flex items-center gap-3 mb-5">
+        <span className="flex-1">
+          <ProgressBar value={balance} max={goal.targetCents} label={goal.name} />
+        </span>
+        <span className="font-bold num">{p}%</span>
+      </div>
+      <div className="grid grid-cols-2 gap-4 mb-4">
+        <Num icon={TargetIcon} label="Valor da meta">
+          <Money cents={goal.targetCents} />
+        </Num>
+        <Num icon={LayersIcon} label="Guardado">
+          <Money cents={balance} />
+        </Num>
+        <Num icon={WalletIcon} label="Falta">
+          <Money cents={falta} />
+        </Num>
+        <Num icon={CalendarIcon} label="Prazo">
+          {goal.targetMonth ? `Até ${monthLabel(goal.targetMonth)}` : `Sem prazo`}
+        </Num>
+      </div>
+      {plano && plano.monthly > 0 && (
+        <p className="box p-2 text-sm mb-4">
+          {`Guarde `}
+          <Money cents={plano.monthly} />
+          {`/mês (≈ `}
+          <Money cents={plano.weekly} />
+          {`/semana) para chegar lá.`}
+        </p>
+      )}
+      {!plano && goal.monthlyPlanCents > 0 && (
+        <p className="box p-2 text-sm mb-4">
+          {`Plano: `}
+          <Money cents={goal.monthlyPlanCents} />
+          {` por mês.`}
+        </p>
+      )}
+      {erro && <p className="text-sm font-semibold text-[var(--danger-fg)] mb-3">{erro}</p>}
+      <div className="grid grid-cols-2 gap-2">
+        <button className="btn btn-ink col-span-2 flex items-center justify-center gap-1" onClick={() => onMove(`deposit`)}>
+          <PlusIcon size={16} strokeWidth={2.5} />
+          {` Guardar`}
+        </button>
+        <button className="btn" onClick={() => onMove(`spend`)} disabled={balance <= 0}>
+          Usar na compra
+        </button>
+        <button className="btn" onClick={() => onMove(`return`)} disabled={balance <= 0}>
+          Devolver ao caixa
+        </button>
+      </div>
+      <div className="flex gap-2 mt-2">
+        <button className="btn flex-1 flex items-center justify-center gap-1" onClick={onEdit}>
+          <PencilIcon size={15} />
+          {` Editar meta`}
+        </button>
+        <button
+          className="btn text-[var(--danger-fg)]"
+          onClick={excluir}
+          aria-label={`Excluir meta ${goal.name}`}
+          title="Excluir meta"
+        >
+          <TrashIcon size={17} />
+        </button>
+      </div>
+    </Modal>
   );
 }
 // valor em centavos no formato do campo (1234,56)
