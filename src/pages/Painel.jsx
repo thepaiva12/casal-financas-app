@@ -867,7 +867,7 @@ export function SixMonthChart({ month, numbers }) {
       return {
         m: item,
         inc: value2.incomes,
-        out: value2.bills + value2.expenses + value2.goals,
+        out: value2.bills + value2.expenses,
         left: value2.cash,
       };
     }),

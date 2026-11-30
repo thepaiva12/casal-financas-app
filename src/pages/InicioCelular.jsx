@@ -25,7 +25,6 @@ export function MobileHome() {
     { label: `Entradas`, cents: c.incomes, sinal: `+` },
     { label: `Contas`, cents: c.bills, sinal: `−` },
     { label: `Gastos`, cents: c.expenses, sinal: `−` },
-    ...(c.goals > 0 ? [{ label: `Metas`, cents: c.goals, sinal: `−` }] : []),
   ];
   return (
     <div className="space-y-4">

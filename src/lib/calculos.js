@@ -37,7 +37,8 @@ export function monthTotalsByMember(e, t) {
     t.fundedByGoal || i(`expenses`, t.shares);
   i(`goals`, goalBalancesByMember(e, t));
   for (let e of Object.values(r))
-    e.cash = e.incomes - e.bills - e.goals - e.expenses;
+    // Metas não mexem no caixa (decisão do casal): caixa = entradas − contas − gastos
+    e.cash = e.incomes - e.bills - e.expenses;
   let a = n();
   for (let e of Object.values(r)) for (let t of Object.keys(a)) a[t] += e[t];
   return {
@@ -227,7 +228,7 @@ export function weeklyPlan(available, month, expenses, todayISO) {
 }
 
 export function leftover(e) {
-  return e.incomes - e.bills - e.goals;
+  return e.incomes - e.bills;
 }
 
 export function goalBalance(e) {
