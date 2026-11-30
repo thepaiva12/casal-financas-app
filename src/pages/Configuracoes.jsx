@@ -213,7 +213,7 @@ export function CategoryRow({ cat }) {
       )}
       <span className="ml-auto flex items-center gap-2 sm:gap-3">
         <select
-          className="field w-36 sm:w-44 py-1 text-xs"
+          className="field w-36 sm:w-44 md:!min-h-0 md:py-1 md:text-xs"
           value={cat.group ?? `essential`}
           onChange={(event) =>
             update(`categories`, cat.id, {
@@ -229,7 +229,7 @@ export function CategoryRow({ cat }) {
           ))}
         </select>
         <button
-          className="p-1.5 rounded-lg hover:bg-white/70 text-ink/60"
+          className="p-2.5 md:p-1.5 rounded-lg hover:bg-white/70 text-ink/60"
           aria-label={editando ? `Salvar nome` : `Renomear ${cat.name}`}
           onClick={() => (editando ? salvar() : setEditando(true))}
         >
@@ -241,7 +241,7 @@ export function CategoryRow({ cat }) {
         </button>
         <input
           type="checkbox"
-          className="size-4 shrink-0 accent-[var(--navy-2)]"
+          className="size-6 md:size-4 shrink-0 accent-[var(--navy-2)]"
           checked={!cat.archived}
           onChange={() =>
             update(`categories`, cat.id, {

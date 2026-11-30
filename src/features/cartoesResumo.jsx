@@ -78,7 +78,7 @@ export function CardsSummary({ compact = false }) {
                     <div className={`bar mt-2 ${usado > c.limitCents ? `bar-over` : ``}`}>
                       <div style={{ width: `${pct}%` }} />
                     </div>
-                    <p className="text-[11px] text-ink/55 mt-1 flex justify-between">
+                    <p className="text-xs md:text-[11px] text-ink/55 mt-1 flex justify-between">
                       <span>
                         Comprometido <Money cents={usado} />
                       </span>
@@ -95,7 +95,7 @@ export function CardsSummary({ compact = false }) {
       )}
       <Link
         to="/cartoes"
-        className={`mt-3 items-center justify-center gap-1 text-sm font-semibold text-[var(--navy-2)] py-1 flex`}
+        className={`mt-3 items-center justify-center gap-1 text-sm font-semibold text-[var(--navy-2)] py-2.5 flex`}
       >
         {cartoes.length ? `Ver compras e faturas` : `Cadastrar cartão`} <ChevronRightIcon size={16} />
       </Link>

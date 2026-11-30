@@ -125,7 +125,7 @@ export function ReserveCard() {
               title="3 meses"
             />
           </div>
-          <p className="flex justify-between text-[11px] text-ink/50 mt-1">
+          <p className="flex justify-between text-xs md:text-[11px] text-ink/50 mt-1">
             <span>0</span>
             <span>3 meses</span>
             <span>6 meses</span>
@@ -146,7 +146,7 @@ export function ReserveCard() {
           )}
           <Link
             to="/metas"
-            className="block text-center text-sm font-semibold text-[var(--navy-2)] mt-3"
+            className="block text-center text-sm font-semibold text-[var(--navy-2)] mt-1 py-2.5"
           >
             Guardar na reserva ›
           </Link>
@@ -222,7 +222,7 @@ export function CategoryCard() {
                 <span className="size-2.5 sm:size-3 rounded-full shrink-0" style={{ background: g.color }} />
                 <span className="flex-1 min-w-0 font-semibold truncate">{g.label}</span>
                 <Money cents={g.cents} className="text-xs sm:text-sm whitespace-nowrap" />
-                <span className="hidden min-[400px]:inline text-[10px] sm:text-xs text-ink/50 w-7 sm:w-10 text-right num">
+                <span className="hidden min-[400px]:inline text-xs md:text-[10px] sm:text-xs text-ink/50 w-7 sm:w-10 text-right num">
                   {Math.round((g.cents / total) * 100)}%
                 </span>
               </li>

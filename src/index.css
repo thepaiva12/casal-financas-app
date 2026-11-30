@@ -372,3 +372,26 @@ body {
 
 /* selo do reCAPTCHA (App Check): aviso fica em texto na tela de login */
 .grecaptcha-badge { visibility: hidden; }
+
+/* Celular: letras e áreas de toque confortáveis (mín. 12 px de texto, ~40 px de botão) */
+@layer components {
+  @media (max-width: 767px) {
+    .tag {
+      font-size: 0.75rem;
+      line-height: 1.5rem;
+      padding: 0 0.65rem;
+    }
+    .tag-both-dots > span {
+      font-size: 0.7rem;
+    }
+    .btn-sm {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.8125rem;
+    }
+    .field {
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+}

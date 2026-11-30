@@ -123,7 +123,7 @@ function MonthBars({ month, numbers }) {
         {rows.map((item) => (
           <span
             key={item.m}
-            className={`flex-1 text-center text-[11px] font-semibold capitalize ${item.m === month ? `text-ink` : `text-ink/45`}`}
+            className={`flex-1 text-center text-xs md:text-[11px] font-semibold capitalize ${item.m === month ? `text-ink` : `text-ink/45`}`}
           >
             {monthLabel(item.m).slice(0, 3)}
           </span>
@@ -248,7 +248,7 @@ function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }
         <span className="size-6 sm:size-9 shrink-0 rounded-lg sm:rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] sm:mb-2">
           <Icon size={14} strokeWidth={2.2} className="sm:size-[17px]" />
         </span>
-        <span className="block text-[11px] sm:text-xs font-semibold text-ink/55">{label}</span>
+        <span className="block text-xs md:text-[11px] sm:text-xs font-semibold text-ink/55">{label}</span>
       </span>
       <span className="block num font-bold text-[13px] min-[400px]:text-sm sm:text-lg whitespace-nowrap tracking-tight">
         {hidden ? `R$ ••••` : formatMoney(cents)}
@@ -404,7 +404,7 @@ export function DashboardPage() {
             </span>
             <button
               type="button"
-              className="btn !p-1.5 max-md:!bg-white/10 max-md:!border-white/15 max-md:!text-white"
+              className="btn !p-2.5 md:!p-1.5 max-md:!bg-white/10 max-md:!border-white/15 max-md:!text-white"
               onClick={toggleHidden}
               aria-label={hidden ? `Mostrar valores` : `Esconder valores`}
               title={hidden ? `Mostrar valores` : `Esconder valores`}
@@ -567,14 +567,14 @@ export function DashboardPage() {
         </div>
 
         <Panel
-          className="order-4 xl:order-none"
+          className="order-4 xl:order-none max-md:hidden"
           tour="meta"
           title="Metas"
           icon={TargetIcon}
           action={
             <Link
               to="/metas"
-              className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink"
+              className="text-xs font-semibold flex items-center gap-1 text-ink/70 hover:text-ink py-2 -my-2 px-1"
             >
               Ver todas <ChevronRightIcon size={14} />
             </Link>
@@ -614,7 +614,7 @@ export function DashboardPage() {
 
       {/* Coluna 3: reserva e cartões */}
       <div className="contents xl:grid min-w-0 xl:col-span-2 2xl:col-span-1 gap-5 xl:grid-cols-2 2xl:grid-cols-1 content-start items-start">
-        <div className="order-5 xl:order-none min-w-0">
+        <div className="order-5 xl:order-none min-w-0 max-md:hidden">
           <ReserveCard />
         </div>
 
@@ -810,11 +810,11 @@ export function SixMonthChart({ month, numbers }) {
       <div className="grid grid-cols-6 gap-1 border-t border-line pt-1">
         {items.map((item) => (
           <div key={item.m} className="text-center min-w-0">
-            <p className="text-[10px] font-bold">
+            <p className="text-xs md:text-[10px] font-bold">
               {monthLabel(item.m).slice(0, 3)}
             </p>
             <p
-              className={`num text-[10px] font-normal truncate ${item.left < 0 ? `danger` : ``}`}
+              className={`num text-xs md:text-[10px] font-normal truncate ${item.left < 0 ? `danger` : ``}`}
             >
               {item.inc || item.out
                 ? Math.round(item.left / 100).toLocaleString(`pt-BR`)

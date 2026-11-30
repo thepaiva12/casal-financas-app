@@ -187,7 +187,7 @@ export function NoticesBell() {
         <BellIcon size={16} strokeWidth={2.5} />
         {value2 > 0 && (
           <span
-            className="absolute -top-2 -right-2 danger text-[10px] font-bold num min-w-[18px] h-[18px] px-1 flex items-center justify-center border border-line"
+            className="absolute -top-2 -right-2 danger text-xs md:text-[10px] font-bold num min-w-[18px] h-[18px] px-1 flex items-center justify-center border border-line"
             aria-hidden="true"
           >
             {value2 > 9 ? `9+` : value2}
@@ -260,7 +260,7 @@ export function NoticesDialog({ notices, seenBefore, onClose }) {
                     item.text
                   )}
                   {item.at && (
-                    <span className="block num text-[11px] font-normal">
+                    <span className="block num text-xs md:text-[11px] font-normal">
                       {formatDateTime(item.at)}
                     </span>
                   )}

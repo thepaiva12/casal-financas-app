@@ -199,7 +199,7 @@ export function Layout() {
           <span
             className={`min-w-0 ${hideWhenCollapsed} ${collapsed ? `flex-none h-0` : `flex-1`}`}
           >
-            <span className="block text-[11px] font-semibold text-ink/50">
+            <span className="block text-xs md:text-[11px] font-semibold text-ink/50">
               Casal Finanças
             </span>
             <span className="block text-base font-bold leading-tight line-clamp-2 whitespace-normal">
@@ -337,7 +337,7 @@ export function Layout() {
             to={to}
             end={to === `/`}
             className={({ isActive }) =>
-              `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`
+              `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`
             }
           >
             <Icon size={20} strokeWidth={2} />
@@ -355,7 +355,7 @@ export function Layout() {
         <NavLink
           to="/gastos"
           className={({ isActive }) =>
-            `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`
+            `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`
           }
         >
           <ReceiptIcon size={20} strokeWidth={2} />
@@ -365,7 +365,7 @@ export function Layout() {
           type="button"
           data-tour="menu-mais"
           onClick={() => setMaisAberto(true)}
-          className={`mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[11px] font-semibold transition-colors ${![`/`, `/contas`, `/gastos`].includes(pathname) ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`}
+          className={`mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${![`/`, `/contas`, `/gastos`].includes(pathname) ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`}
         >
           <MenuIcon size={20} strokeWidth={2} />
           Mais

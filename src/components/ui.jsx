@@ -179,7 +179,7 @@ export function SegmentedControl({ value, options, onChange, label, tour }) {
           role="radio"
           aria-checked={value === item.value}
           onClick={() => onChange(item.value)}
-          className={`py-2 rounded-full text-xs font-semibold transition-colors ${value === item.value ? `selected` : `text-ink/60 hover:text-ink`}`}
+          className={`py-2.5 md:py-2 rounded-full text-sm md:text-xs font-semibold transition-colors ${value === item.value ? `selected` : `text-ink/60 hover:text-ink`}`}
         >
           {item.label}
         </button>
@@ -225,7 +225,7 @@ export function DetailRow({ k: item, v: item2 }) {
 // Assinatura de quem fez o app
 export function Assinatura({ className = `` }) {
   return (
-    <p className={`text-[11px] text-ink/45 ${className}`}>
+    <p className={`text-xs md:text-[11px] text-ink/45 ${className}`}>
       Desenvolvido por{" "}
       <span className="font-semibold text-ink/65">Genesis Tech Labs</span>
     </p>

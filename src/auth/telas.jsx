@@ -88,7 +88,7 @@ export function LoginScreen() {
         <button className="btn btn-ink w-full mb-3 py-3" onClick={value}>
           Entrar com Google
         </button>
-        <p className="text-[10px] text-ink/40 mb-1">
+        <p className="text-xs md:text-[10px] text-ink/40 mb-1">
           Protegido pelo reCAPTCHA. Valem a{" "}
           <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
             Política de Privacidade

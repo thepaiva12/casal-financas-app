@@ -27,7 +27,7 @@ export function Comments({ entity }) {
             <div className="flex items-center justify-between gap-2 mb-0.5">
               <MemberTag uid={item.by} />
               <span className="flex items-center gap-1">
-                <span className="num text-[11px] font-normal">
+                <span className="num text-xs md:text-[11px] font-normal">
                   {formatDateTime(item.at)}
                 </span>
                 {item.by === state.me && (

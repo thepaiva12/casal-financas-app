@@ -1129,6 +1129,7 @@ export function BillsPage() {
     ) : (
     <button
       onClick={() => togglePaid(occ)}
+      className="max-md:py-2 max-md:-my-2"
       aria-label={
         occ.status === `paid`
           ? `Desmarcar ${occ.name} como paga`
@@ -1258,7 +1259,7 @@ export function BillsPage() {
             label="Total caixa do mês"
             value={formatMoney(caixa)}
           >
-            <span className="block text-[11px] text-white/65 mt-0.5">
+            <span className="block text-xs md:text-[11px] text-white/65 mt-0.5">
               Entradas {formatMoney(entradasMes)} − Contas{" "}
               {formatMoney(contasMes)}
             </span>
@@ -1280,11 +1281,11 @@ export function BillsPage() {
                 role="tab"
                 aria-selected={tab === t.key}
                 onClick={() => setTab(t.key)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold flex items-center gap-2 transition-colors ${tab === t.key ? `selected` : `bg-white/60 border border-line text-ink/70 hover:text-ink`}`}
+                className={`rounded-full px-4 py-2.5 md:py-1.5 text-sm font-semibold flex items-center gap-2 transition-colors ${tab === t.key ? `selected` : `bg-white/60 border border-line text-ink/70 hover:text-ink`}`}
               >
                 {t.label}
                 <span
-                  className={`text-[11px] rounded-full px-1.5 ${tab === t.key ? `bg-white/20` : `bg-[var(--sky)]`}`}
+                  className={`text-xs md:text-[11px] rounded-full px-1.5 ${tab === t.key ? `bg-white/20` : `bg-[var(--sky)]`}`}
                 >
                   {counts[t.key]}
                 </span>
@@ -1392,7 +1393,7 @@ export function BillsPage() {
                   <td className="py-2 px-2">
                     <MemberTag uid={occ.payer} />
                     {occ.payer === `both` && occ.split && (
-                      <span className="text-[11px] text-ink/55 ml-1">
+                      <span className="text-xs md:text-[11px] text-ink/55 ml-1">
                         {
                           { equal: `½`, income: `proporc.`, fixed: `fixos` }[
                             occ.split.mode
@@ -1401,7 +1402,7 @@ export function BillsPage() {
                       </span>
                     )}
                     {sourcesLabel(occ) && (
-                      <span className="block text-[11px] text-ink/50">
+                      <span className="block text-xs md:text-[11px] text-ink/50">
                         {sourcesLabel(occ)}
                       </span>
                     )}

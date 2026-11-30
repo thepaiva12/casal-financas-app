@@ -85,7 +85,7 @@ export function IncomesPage() {
           <Money cents={value.forecast.couple.incomes} className="text-xl min-[400px]:text-2xl sm:text-3xl font-extrabold tracking-tight" />
         </span>
         {members.length > 1 && (
-          <span className="relative ml-auto pl-3 sm:pl-5 border-l border-white/20 text-[11px] sm:text-sm divide-y divide-white/15">
+          <span className="relative ml-auto pl-3 sm:pl-5 border-l border-white/20 text-xs md:text-[11px] sm:text-sm divide-y divide-white/15">
             {members.map((uid) => (
               <span key={uid} className="flex items-center justify-between gap-2 sm:gap-4 py-1">
                 <span className="text-white/80 truncate max-w-[4.5rem] sm:max-w-none">
