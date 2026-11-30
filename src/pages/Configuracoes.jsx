@@ -580,7 +580,7 @@ export function SettingsPage() {
             <div
               role="radiogroup"
               aria-label="Sua cor"
-              className="grid grid-cols-2 gap-3"
+              className="grid grid-cols-2 2xl:grid-cols-4 gap-3"
             >
               {MEMBER_COLORS.map((item2) => {
                 const on = item.key === item2.key;
@@ -599,7 +599,7 @@ export function SettingsPage() {
                         background: `linear-gradient(135deg, ${item2.hex}, ${item2.hex}aa)`,
                       }}
                     />
-                    <span className="font-semibold">{item2.name}</span>
+                    <span className="font-semibold truncate min-w-0">{item2.name}</span>
                     {on && (
                       <CircleCheckIcon
                         size={20}

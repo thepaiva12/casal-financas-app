@@ -131,7 +131,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'memberNames', 'memberColors'])
         && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([me()])
         && request.resource.data.get('memberColors', {}).diff(resource.data.get('memberColors', {})).affectedKeys().hasOnly([me()])
-        && (request.resource.data.get('memberColors', {}).get(me(), 'azul') in ['azul', 'rosa', 'preto', 'lilas'])
+        && (request.resource.data.get('memberColors', {}).get(me(), 'azul') in ['azul', 'rosa', 'preto', 'lilas', 'verde', 'laranja', 'vermelho', 'turquesa'])
         // Ou: entrar no lar com convite válido (mesmo batch marca o convite como usado)
         || (signedIn()
           && resource.data.memberIds.size() == 1

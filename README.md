@@ -40,7 +40,7 @@ Funciona no navegador e pode ser instalado na tela inicial do celular (PWA). Cad
   - **gastos por categoria:** gráfico do mês por grupo (essenciais, não essenciais, dívidas, dia a dia, investimento, dízimos e ofertas);
 - **Histórico e lixeira:** quem fez cada alteração e quando. O que for apagado pode ser restaurado por 30 dias.
 - **Visual:**
-  - tema Azul, Rosa, Preto ou Lilás, que cada pessoa escolhe para si;
+  - 8 temas de cor (Azul, Rosa, Preto, Lilás, Verde, Laranja, Vermelho e Turquesa), que cada pessoa escolhe para si;
   - layout para celular e computador;
 
 ![Contas](docs/contas.png)

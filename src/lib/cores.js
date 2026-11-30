@@ -4,6 +4,10 @@ export const MEMBER_COLORS = [
   { key: `rosa`, name: `Rosa`, hex: `#e0457b`, fg: `#ffffff` },
   { key: `preto`, name: `Preto`, hex: `#18181b`, fg: `#ffffff` },
   { key: `lilas`, name: `Lilás`, hex: `#8e6ccf`, fg: `#ffffff` },
+  { key: `verde`, name: `Verde`, hex: `#15803d`, fg: `#ffffff` },
+  { key: `laranja`, name: `Laranja`, hex: `#ea580c`, fg: `#ffffff` },
+  { key: `vermelho`, name: `Vermelho`, hex: `#dc2626`, fg: `#ffffff` },
+  { key: `turquesa`, name: `Turquesa`, hex: `#0d9488`, fg: `#ffffff` },
 ];
 
 export const THEME_KEYS = MEMBER_COLORS.map((c) => c.key);

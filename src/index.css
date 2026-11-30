@@ -101,6 +101,62 @@
   --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #dccbfa 4px 8px);
 }
 
+/* ---------- Tema Verde ---------- */
+:root[data-theme="verde"] {
+  --navy: #0f3d22;
+  --navy-2: #15803d;
+  --sky: #dcfce7;
+  --glow: #86efac;
+  --bg-1: rgb(134 239 172 / 0.5);
+  --bg-2: rgb(21 128 61 / 0.22);
+  --bg-3: rgb(209 250 223 / 0.75);
+  --bg-top: #f6fef9;
+  --bg-bottom: #ecfbf2;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #bbf7d0 4px 8px);
+}
+
+/* ---------- Tema Laranja ---------- */
+:root[data-theme="laranja"] {
+  --navy: #5a2208;
+  --navy-2: #ea580c;
+  --sky: #ffedd5;
+  --glow: #fdba74;
+  --bg-1: rgb(253 186 116 / 0.5);
+  --bg-2: rgb(234 88 12 / 0.22);
+  --bg-3: rgb(255 228 200 / 0.75);
+  --bg-top: #fffaf5;
+  --bg-bottom: #fff3e8;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #fed7aa 4px 8px);
+}
+
+/* ---------- Tema Vermelho ---------- */
+:root[data-theme="vermelho"] {
+  --navy: #5f1212;
+  --navy-2: #dc2626;
+  --sky: #fee2e2;
+  --glow: #fca5a5;
+  --bg-1: rgb(252 165 165 / 0.5);
+  --bg-2: rgb(220 38 38 / 0.2);
+  --bg-3: rgb(254 220 220 / 0.75);
+  --bg-top: #fff8f8;
+  --bg-bottom: #fdeeee;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #fecaca 4px 8px);
+}
+
+/* ---------- Tema Turquesa ---------- */
+:root[data-theme="turquesa"] {
+  --navy: #0b3b38;
+  --navy-2: #0d9488;
+  --sky: #ccfbf1;
+  --glow: #5eead4;
+  --bg-1: rgb(94 234 212 / 0.45);
+  --bg-2: rgb(13 148 136 / 0.22);
+  --bg-3: rgb(204 251 241 / 0.75);
+  --bg-top: #f5fefc;
+  --bg-bottom: #e9faf6;
+  --hatch: repeating-linear-gradient(45deg, var(--sky) 0 4px, #99f6e4 4px 8px);
+}
+
 html {
   background: var(--bg-bottom);
 }
