@@ -131,13 +131,14 @@ const MENU_KEY = `casal-financas-menu`;
 
 // Foto da conta Google; sem foto (ou no modo de teste), o círculo com degradê
 function Avatar({ src, name, className = `` }) {
-  const [broken, setBroken] = useState(false);
-  return src && !broken ? (
+  // guarda QUAL foto falhou: se a foto mudar, tenta de novo
+  const [falhou, setFalhou] = useState(null);
+  return src && falhou !== src ? (
     <img
       src={src}
       alt={name ? `Foto de ${name}` : ``}
       referrerPolicy="no-referrer"
-      onError={() => setBroken(true)}
+      onError={() => setFalhou(src)}
       className={`rounded-full object-cover shadow-[var(--shadow-sm)] ring-2 ring-white/80 ${className}`}
     />
   ) : (
