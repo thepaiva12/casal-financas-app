@@ -73,7 +73,7 @@ function ResumoItem({ icon: Icon, label, cents, dark = false }) {
         <Icon size={20} strokeWidth={2} />
       </span>
       <span className="min-w-0">
-        <span className={`block text-xs font-semibold ${dark ? `text-white/75` : `text-ink/55`}`}>{label}</span>
+        <span className={`block text-xs font-semibold ${dark ? `text-white/75` : `text-ink/70`}`}>{label}</span>
         <Money cents={cents} className="text-[15px] min-[400px]:text-base sm:text-xl font-bold whitespace-nowrap" />
       </span>
     </div>
@@ -184,7 +184,7 @@ export function GoalsPage() {
               <span className="absolute text-sm font-bold num">{pct}%</span>
             </span>
             <span>
-              <span className="block text-xs font-semibold text-ink/55">Progresso geral</span>
+              <span className="block text-xs font-semibold text-ink/70">Progresso geral</span>
               <span className="text-sm font-bold">
                 {`${items.length} ${items.length === 1 ? `meta` : `metas`}`}
               </span>
@@ -218,7 +218,7 @@ export function GoalsPage() {
           ))}
           {members.length > 1 && (
             <span className="box-strong px-3 py-1.5 flex items-center gap-2">
-              <span className="text-xs font-semibold text-ink/55">Casal</span>
+              <span className="text-xs font-semibold text-ink/70">Casal</span>
               <Money cents={members.reduce((t, m) => t + value5(m), 0)} />
             </span>
           )}
@@ -319,7 +319,7 @@ function GoalDetailDialog({ goal, balance, onClose, onEdit }) {
         <Icon size={18} strokeWidth={2} />
       </span>
       <span>
-        <span className="block text-xs text-ink/55">{label}</span>
+        <span className="block text-xs text-ink/70">{label}</span>
         <span className="font-bold">{children}</span>
       </span>
     </div>

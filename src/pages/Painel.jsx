@@ -55,7 +55,7 @@ function StatCard({ icon: Icon, label, cents, highlight }) {
       </span>
       <span className="min-w-0">
         <span
-          className={`block text-xs font-semibold ${highlight ? `text-white/70` : `text-ink/55`}`}
+          className={`block text-xs font-semibold ${highlight ? `text-white/70` : `text-ink/70`}`}
         >
           {label}
         </span>
@@ -123,7 +123,7 @@ function MonthBars({ month, numbers }) {
         {rows.map((item) => (
           <span
             key={item.m}
-            className={`flex-1 text-center text-xs md:text-[11px] font-semibold capitalize ${item.m === month ? `text-ink` : `text-ink/45`}`}
+            className={`flex-1 text-center text-xs md:text-[11px] font-semibold capitalize ${item.m === month ? `text-ink` : `text-ink/65`}`}
           >
             {monthLabel(item.m).slice(0, 3)}
           </span>
@@ -145,7 +145,7 @@ function WeeklyPlanView({ plan, available, semEntradas }) {
   const naTelaPequena = plan.weeks.find((w) => w.current) ?? plan.weeks[0];
   return (
     <>
-      <p className="text-xs text-ink/55 -mt-2 mb-3">
+      <p className="text-xs text-ink/70 -mt-2 mb-3">
         <Money cents={available} /> ÷ {plan.weeks.length} semanas
       </p>
       {available > 0 ? (
@@ -195,8 +195,8 @@ function WeeklyPlanView({ plan, available, semEntradas }) {
           >
             <span className="text-xs text-ink/70">
               Semana {w.index}
-              <span className="md:hidden text-ink/45"> de {plan.weeks.length}</span>{" "}
-              <span className="text-ink/45">
+              <span className="md:hidden text-ink/65"> de {plan.weeks.length}</span>{" "}
+              <span className="text-ink/65">
                 · dias {w.firstDay}–{w.lastDay}
               </span>
             </span>
@@ -204,8 +204,8 @@ function WeeklyPlanView({ plan, available, semEntradas }) {
               className={`text-xs ${w.over ? `text-[var(--danger-fg)] font-semibold` : ``}`}
             >
               <Money cents={w.spent} />
-              <span className="text-ink/45"> / </span>
-              <Money cents={plan.perWeek} className="text-ink/45" />
+              <span className="text-ink/65"> / </span>
+              <Money cents={plan.perWeek} className="text-ink/65" />
             </span>
           </li>
         ))}
@@ -214,8 +214,8 @@ function WeeklyPlanView({ plan, available, semEntradas }) {
         <span>Gasto no mês</span>
         <span>
           <Money cents={plan.spentMonth} />
-          <span className="text-ink/45"> / </span>
-          <Money cents={available} className="text-ink/60" />
+          <span className="text-ink/65"> / </span>
+          <Money cents={available} className="text-ink/70" />
         </span>
       </div>
     </>
@@ -248,7 +248,7 @@ function MiniStat({ icon: Icon, label, cents, prev, goodWhenUp = false, hidden }
         <span className="size-6 sm:size-9 shrink-0 rounded-lg sm:rounded-xl grid place-items-center bg-[var(--sky)] text-[var(--navy-2)] sm:mb-2">
           <Icon size={14} strokeWidth={2.2} className="sm:size-[17px]" />
         </span>
-        <span className="block text-xs md:text-[11px] sm:text-xs font-semibold text-ink/55">{label}</span>
+        <span className="block text-xs md:text-[11px] sm:text-xs font-semibold text-ink/70">{label}</span>
       </span>
       <span className="block num font-bold text-[13px] min-[400px]:text-sm sm:text-lg whitespace-nowrap tracking-tight">
         {hidden ? `R$ ••••` : formatMoney(cents)}
@@ -399,7 +399,7 @@ export function DashboardPage() {
             style={{ background: `radial-gradient(circle, var(--navy-2), transparent 70%)` }}
           />
           <div className="relative flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-ink/60 max-md:text-white/80">
+            <span className="text-sm font-semibold text-ink/70 max-md:text-white/80">
               {cur.cash < 0 ? `Faltando no mês` : `Saldo disponível`}
             </span>
             <button
@@ -418,7 +418,7 @@ export function DashboardPage() {
           >
             {hidden ? `R$ ••••` : formatMoney(cur.cash)}
           </p>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-ink/60 max-md:text-white/75">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-ink/70 max-md:text-white/75">
             {!hidden && (
               <span className="rounded-full font-bold max-md:bg-white max-md:text-[var(--ok-fg)] max-md:px-2 max-md:py-0.5">
                 <ChangeBadge prev={prevCash} cur={cur.cash} goodWhenUp />
@@ -469,7 +469,7 @@ export function DashboardPage() {
             />
           ) : (
             <>
-          <p className="text-xs text-ink/55 -mt-2 mb-3">
+          <p className="text-xs text-ink/70 -mt-2 mb-3">
                 {value4 && value6
                   ? `Semana ${value6.index} de ${value6.weeks} · dias ${value6.firstDay}–${value6.lastDay}`
                   : `Mês inteiro`}
@@ -482,9 +482,9 @@ export function DashboardPage() {
               <div className="flex justify-between items-baseline mt-2 text-sm">
                 <span>
                   <Money cents={result.spent} />{" "}
-                  <span className="text-xs text-ink/55">usados</span>
+                  <span className="text-xs text-ink/70">usados</span>
                 </span>
-                <Money cents={result.canSpend} className="text-ink/60" />
+                <Money cents={result.canSpend} className="text-ink/70" />
               </div>
               <p
                 className={`text-sm font-semibold mt-3 ${value7 ? `text-[var(--danger-fg)]` : ``}`}
@@ -550,7 +550,7 @@ export function DashboardPage() {
                     </span>
                   )}
                 </span>
-                <ChevronRightIcon size={16} className="text-ink/35 shrink-0" />
+                <ChevronRightIcon size={16} className="text-ink/65 shrink-0" />
               </Link>
             ))}
           </div>
@@ -597,7 +597,7 @@ export function DashboardPage() {
                       <span className="num text-sm font-bold">{pct}%</span>
                     </div>
                     <ProgressBar value={bal} max={g.targetCents} label={g.name} />
-                    <p className="text-xs text-ink/60 mt-1">
+                    <p className="text-xs text-ink/70 mt-1">
                       <Money cents={bal} className="text-ink" /> de <Money cents={g.targetCents} />
                       {g.targetMonth ? ` · até ${monthLabel(g.targetMonth)}` : ``}
                     </p>
@@ -606,7 +606,7 @@ export function DashboardPage() {
               })}
             </ul>
           ) : (
-            <p className="text-sm text-ink/55">Nenhuma meta ativa.</p>
+            <p className="text-sm text-ink/70">Nenhuma meta ativa.</p>
           )}
         </Panel>
 

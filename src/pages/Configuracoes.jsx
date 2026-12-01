@@ -70,7 +70,7 @@ function SettingsCard({ icon: Icon, title, subtitle, tour, className = ``, child
         </span>
         <div className="min-w-0">
           <h2 className="font-bold leading-tight">{title}</h2>
-          {subtitle && <p className="text-xs text-ink/55 mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-ink/70 mt-0.5">{subtitle}</p>}
         </div>
       </div>
       {children}
@@ -124,7 +124,7 @@ export function CategoriesSettings() {
           <CategoryRow key={item.id} cat={item} />
         ))}
         {visiveis.length === 0 && (
-          <p className="p-4 text-sm text-ink/55">Nenhuma categoria.</p>
+          <p className="p-4 text-sm text-ink/70">Nenhuma categoria.</p>
         )}
       </div>
       <div className="border-t border-line mt-5 pt-4">
@@ -196,7 +196,7 @@ export function CategoryRow({ cat }) {
     <div
       className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 text-sm ${cat.archived ? `opacity-50` : ``}`}
     >
-      <Icon size={18} strokeWidth={1.75} className="shrink-0 text-ink/60" />
+      <Icon size={18} strokeWidth={1.75} className="shrink-0 text-ink/70" />
       {editando ? (
         <input
           className="field flex-1 min-w-[8rem] py-1"
@@ -229,7 +229,7 @@ export function CategoryRow({ cat }) {
           ))}
         </select>
         <button
-          className="p-2.5 md:p-1.5 rounded-lg hover:bg-white/70 text-ink/60"
+          className="p-2.5 md:p-1.5 rounded-lg hover:bg-white/70 text-ink/70"
           aria-label={editando ? `Salvar nome` : `Renomear ${cat.name}`}
           onClick={() => (editando ? salvar() : setEditando(true))}
         >
@@ -534,7 +534,7 @@ export function SettingsPage() {
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
           Personalize sua experiência
         </h1>
-        <p className="text-sm text-ink/60 mt-1">
+        <p className="text-sm text-ink/70 mt-1">
           Ajuste o lar, a aparência, as categorias e os seus dados.
         </p>
       </header>

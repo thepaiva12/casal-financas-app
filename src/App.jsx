@@ -142,9 +142,12 @@ function Avatar({ src, name, className = `` }) {
     />
   ) : (
     <span
-      className={`rounded-full bg-gradient-to-br from-[var(--glow)] via-[var(--navy-2)] to-ink shadow-[var(--shadow-sm)] ${className}`}
+      aria-hidden="true"
+      className={`inline-grid place-items-center rounded-full bg-gradient-to-br from-[var(--glow)] via-[var(--navy-2)] to-ink text-white text-sm font-bold shadow-[var(--shadow-sm)] ${className}`}
       title={name}
-    />
+    >
+      {(name ?? ``).trim().charAt(0).toUpperCase()}
+    </span>
   );
 }
 
@@ -199,7 +202,7 @@ export function Layout() {
           <span
             className={`min-w-0 ${hideWhenCollapsed} ${collapsed ? `flex-none h-0` : `flex-1`}`}
           >
-            <span className="block text-xs md:text-[11px] font-semibold text-ink/50">
+            <span className="block text-xs md:text-[11px] font-semibold text-ink/65">
               Casal Finanças
             </span>
             <span className="block text-base font-bold leading-tight line-clamp-2 whitespace-normal">
@@ -210,7 +213,7 @@ export function Layout() {
             onClick={leave}
             aria-label={leaveLabel}
             title={leaveLabel}
-            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/45 hover:text-[var(--danger-fg)] hover:bg-[var(--danger-bg)] active:scale-95 transition-all"
+            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/65 hover:text-[var(--danger-fg)] hover:bg-[var(--danger-bg)] active:scale-95 transition-all"
           >
             <LogOutIcon size={18} strokeWidth={1.75} />
           </button>
@@ -219,7 +222,7 @@ export function Layout() {
             aria-label={collapsed ? `Abrir menu` : `Fechar menu`}
             aria-expanded={!collapsed}
             title={collapsed ? `Abrir menu` : `Fechar menu`}
-            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/45 hover:text-ink hover:bg-white/80 active:scale-95 transition-all"
+            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/65 hover:text-ink hover:bg-white/80 active:scale-95 transition-all"
           >
             {collapsed ? (
               <PanelLeftOpenIcon size={19} strokeWidth={1.75} />
@@ -280,7 +283,7 @@ export function Layout() {
             <span className="block text-2xl font-bold tracking-tight truncate">
               {greeting()}, {myName}
             </span>
-            <span className="block text-sm text-ink/55">
+            <span className="block text-sm text-ink/70">
               {sozinho
                 ? `Aqui está o resumo da sua vida financeira.`
                 : `Aqui está o resumo da vida financeira de vocês.`}
@@ -301,7 +304,7 @@ export function Layout() {
         <main className="flex-1 px-4 md:px-8 pt-2 md:pt-6 pb-32 md:pb-10 max-w-[1600px] w-full mx-auto">
           <Suspense
             fallback={
-              <p className="text-sm text-ink/50 py-10 text-center">
+              <p className="text-sm text-ink/65 py-10 text-center">
                 Carregando…
               </p>
             }
@@ -337,7 +340,7 @@ export function Layout() {
             to={to}
             end={to === `/`}
             className={({ isActive }) =>
-              `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`
+              `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/65`}`
             }
           >
             <Icon size={20} strokeWidth={2} />
@@ -355,7 +358,7 @@ export function Layout() {
         <NavLink
           to="/gastos"
           className={({ isActive }) =>
-            `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`
+            `mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${isActive ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/65`}`
           }
         >
           <ReceiptIcon size={20} strokeWidth={2} />
@@ -365,7 +368,7 @@ export function Layout() {
           type="button"
           data-tour="menu-mais"
           onClick={() => setMaisAberto(true)}
-          className={`mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${![`/`, `/contas`, `/gastos`].includes(pathname) ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/45`}`}
+          className={`mx-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs md:text-[11px] font-semibold transition-colors ${![`/`, `/contas`, `/gastos`].includes(pathname) ? `bg-[var(--sky)] text-[var(--navy-2)]` : `text-ink/65`}`}
         >
           <MenuIcon size={20} strokeWidth={2} />
           Mais

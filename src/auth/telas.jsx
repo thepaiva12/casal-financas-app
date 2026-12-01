@@ -48,7 +48,7 @@ export function LoadingScreen({ feitos = 0, total = 0 }) {
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <p className="text-xs text-ink/60 mt-2 num">{pct}%</p>
+            <p className="text-xs text-ink/70 mt-2 num">{pct}%</p>
           </>
         )}
       </div>
@@ -82,13 +82,13 @@ export function LoginScreen() {
         <h1 className="text-3xl font-bold tracking-tight mb-2">
           Casal Finanças
         </h1>
-        <p className="mb-6 text-ink/60">
+        <p className="mb-6 text-ink/70">
           Entradas, contas e gastos do casal, em tempo real nos dois celulares.
         </p>
         <button className="btn btn-ink w-full mb-3 py-3" onClick={value}>
           Entrar com Google
         </button>
-        <p className="text-xs md:text-[10px] text-ink/40 mb-1">
+        <p className="text-xs md:text-[10px] text-ink/65 mb-1">
           Protegido pelo reCAPTCHA. Valem a{" "}
           <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
             Política de Privacidade

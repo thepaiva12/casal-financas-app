@@ -276,7 +276,7 @@ export function Tutorial() {
       >
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="tag tag-selected">{step.screen}</span>
-          <span className="text-xs md:text-[11px] font-semibold text-ink/45">
+          <span className="text-xs md:text-[11px] font-semibold text-ink/65">
             {index + 1} de {total}
           </span>
         </div>
@@ -293,7 +293,7 @@ export function Tutorial() {
         <div className="flex items-center gap-2">
           {!last && (
             <button
-              className="text-sm font-semibold text-ink/50 hover:text-ink mr-auto py-2"
+              className="text-sm font-semibold text-ink/65 hover:text-ink mr-auto py-2"
               onClick={close}
             >
               Pular

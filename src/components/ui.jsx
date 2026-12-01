@@ -125,14 +125,14 @@ export function Modal({ title, onClose, children }) {
   // de um cartão com efeito de vidro (backdrop-filter prende o position: fixed)
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 bg-ink/30 backdrop-blur-sm"
+      className="modal-fundo fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 bg-ink/30 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="box-strong !bg-white/90 w-full md:max-w-lg max-h-[92vh] overflow-y-auto p-6 rounded-b-none md:rounded-[var(--radius)]"
+        className="modal-folha box-strong !bg-white/90 w-full md:max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain p-6 max-md:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))] rounded-b-none md:rounded-[var(--radius)]"
         onClick={(item) => item.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -179,7 +179,7 @@ export function SegmentedControl({ value, options, onChange, label, tour }) {
           role="radio"
           aria-checked={value === item.value}
           onClick={() => onChange(item.value)}
-          className={`py-2.5 md:py-2 rounded-full text-sm md:text-xs font-semibold transition-colors ${value === item.value ? `selected` : `text-ink/60 hover:text-ink`}`}
+          className={`py-2.5 md:py-2 rounded-full text-sm md:text-xs font-semibold transition-colors ${value === item.value ? `selected` : `text-ink/70 hover:text-ink`}`}
         >
           {item.label}
         </button>
@@ -225,7 +225,7 @@ export function DetailRow({ k: item, v: item2 }) {
 // Assinatura de quem fez o app
 export function Assinatura({ className = `` }) {
   return (
-    <p className={`text-xs md:text-[11px] text-ink/45 ${className}`}>
+    <p className={`text-xs md:text-[11px] text-ink/65 ${className}`}>
       Desenvolvido por{" "}
       <span className="font-semibold text-ink/65">Genesis Tech Labs</span>
     </p>

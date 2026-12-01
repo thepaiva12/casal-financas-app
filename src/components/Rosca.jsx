@@ -40,7 +40,7 @@ export function Donut({ slices, total, label = `Total`, className = `size-44`, s
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
         <Money cents={total} className="text-xs md:text-[9.5px] tracking-tight min-[400px]:text-xs sm:text-base" />
-        <span className="max-[399px]:hidden text-xs md:text-[10px] sm:text-[11px] text-ink/55 font-semibold">{label}</span>
+        <span className="max-[399px]:hidden text-xs md:text-[10px] sm:text-[11px] text-ink/70 font-semibold">{label}</span>
       </div>
     </div>
   );

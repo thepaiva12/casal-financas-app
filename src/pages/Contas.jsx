@@ -522,7 +522,7 @@ export function BillForm({ occurrence, onClose }) {
           ]}
         />
         {viaCard && (
-          <p className="text-xs text-ink/60 mt-1.5">
+          <p className="text-xs text-ink/70 mt-1.5">
             Paga no cartão {cartoes.find((c) => c.id === viaCard)?.name}: a
             conta entra na fatura dele e não é cobrada à parte.
             {members.length > 1 &&
@@ -985,7 +985,7 @@ function StatTile({
       </span>
       <span className="min-w-0">
         <span
-          className={`block text-xs font-semibold ${highlight ? `text-white/70` : `text-ink/55`}`}
+          className={`block text-xs font-semibold ${highlight ? `text-white/70` : `text-ink/70`}`}
         >
           {label}
         </span>
@@ -993,7 +993,7 @@ function StatTile({
           <span className="num text-xl">{value}</span>
           {extra && (
             <span
-              className={`text-xs ${highlight ? `text-white/60` : `text-ink/50`}`}
+              className={`text-xs ${highlight ? `text-white/60` : `text-ink/65`}`}
             >
               {extra}
             </span>
@@ -1173,7 +1173,7 @@ export function BillsPage() {
           key={label}
           aria-label={label}
           onClick={onClick}
-          className="size-9 lg:size-8 grid place-items-center rounded-xl text-ink/60 hover:text-ink hover:bg-white/80 transition-colors max-lg:border max-lg:border-line max-lg:bg-white/70"
+          className="size-9 lg:size-8 grid place-items-center rounded-xl text-ink/70 hover:text-ink hover:bg-white/80 transition-colors max-lg:border max-lg:border-line max-lg:bg-white/70"
         >
           <Icon size={16} strokeWidth={2} />
         </button>
@@ -1185,11 +1185,11 @@ export function BillsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-ink/50">Contas</p>
+          <p className="text-xs font-semibold text-ink/65">Contas</p>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
             Contas · {monthLabel(month)}
           </h1>
-          <p className="text-sm text-ink/55">
+          <p className="text-sm text-ink/70">
             Gerencie e acompanhe todas as contas do mês.
           </p>
         </div>
@@ -1198,7 +1198,7 @@ export function BillsPage() {
           className="flex flex-wrap items-center gap-2 w-full md:w-auto"
         >
           <label className="glass rounded-full flex items-center gap-2 px-4 py-2.5 w-full md:w-64 shadow-[var(--shadow-sm)]">
-            <SearchIcon size={16} className="text-ink/45 shrink-0" />
+            <SearchIcon size={16} className="text-ink/65 shrink-0" />
             <input
               value={search}
               onChange={(ev) => setSearch(ev.target.value)}
@@ -1339,7 +1339,7 @@ export function BillsPage() {
                   />
                   <Money cents={occ.amountCents} className="text-base font-bold" />
                 </div>
-                <p className="text-xs text-ink/55 mt-0.5">
+                <p className="text-xs text-ink/70 mt-0.5">
                   {categoryName(occ.categoryId)} · vence {dueLabel(occ)} ·{" "}
                   {installmentLabel(occ)}
                 </p>
@@ -1359,7 +1359,7 @@ export function BillsPage() {
         <div className="hidden lg:block relative overflow-x-auto -mx-1">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-ink/50 border-b border-line">
+              <tr className="text-left text-xs text-ink/65 border-b border-line">
                 <th className="font-semibold py-2.5 px-2">Nome</th>
                 <th className="font-semibold py-2.5 px-2 hidden xl:table-cell">Categoria</th>
                 <th className="font-semibold py-2.5 px-2">Responsável</th>
@@ -1393,7 +1393,7 @@ export function BillsPage() {
                   <td className="py-2 px-2">
                     <MemberTag uid={occ.payer} />
                     {occ.payer === `both` && occ.split && (
-                      <span className="text-xs md:text-[11px] text-ink/55 ml-1">
+                      <span className="text-xs md:text-[11px] text-ink/70 ml-1">
                         {
                           { equal: `½`, income: `proporc.`, fixed: `fixos` }[
                             occ.split.mode
@@ -1402,7 +1402,7 @@ export function BillsPage() {
                       </span>
                     )}
                     {sourcesLabel(occ) && (
-                      <span className="block text-xs md:text-[11px] text-ink/50">
+                      <span className="block text-xs md:text-[11px] text-ink/65">
                         {sourcesLabel(occ)}
                       </span>
                     )}
@@ -1425,7 +1425,7 @@ export function BillsPage() {
         </div>
 
         {visible.length === 0 && (
-          <p className="text-sm text-ink/55 py-8 text-center">
+          <p className="text-sm text-ink/70 py-8 text-center">
             {occurrences.length === 0
               ? `Nenhuma conta em ${monthLabel(month)}. Crie uma ou clone o mês anterior.`
               : `Nenhuma conta com esses filtros.`}

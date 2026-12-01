@@ -26,13 +26,13 @@ export function CardsSummary({ compact = false }) {
           Cartões
         </h2>
         {cartoes.length > 0 && (
-          <span className="text-xs text-ink/55">
+          <span className="text-xs text-ink/70">
             Faturas de {monthLabel(month)}: <Money cents={totalFaturas} className="font-semibold text-ink" />
           </span>
         )}
       </div>
       {cartoes.length === 0 ? (
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink/70">
           Cadastre seus cartões para ver as faturas e o limite aqui.
         </p>
       ) : (
@@ -58,7 +58,7 @@ export function CardsSummary({ compact = false }) {
                   </span>
                   <Money cents={f.total} className="font-bold shrink-0" />
                 </div>
-                <p className="text-xs text-ink/55 flex items-center justify-between gap-2 mt-0.5">
+                <p className="text-xs text-ink/70 flex items-center justify-between gap-2 mt-0.5">
                   <span>
                     {f.total > 0
                       ? `Fatura vence ${f.dueDate.slice(8)}/${f.dueDate.slice(5, 7)}`
@@ -78,7 +78,7 @@ export function CardsSummary({ compact = false }) {
                     <div className={`bar mt-2 ${usado > c.limitCents ? `bar-over` : ``}`}>
                       <div style={{ width: `${pct}%` }} />
                     </div>
-                    <p className="text-xs md:text-[11px] text-ink/55 mt-1 flex justify-between">
+                    <p className="text-xs md:text-[11px] text-ink/70 mt-1 flex justify-between">
                       <span>
                         Comprometido <Money cents={usado} />
                       </span>

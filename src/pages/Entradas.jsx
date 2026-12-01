@@ -127,7 +127,7 @@ export function IncomesPage() {
                       <span className="block font-semibold truncate group-hover:underline underline-offset-4">
                         {item2.description}
                       </span>
-                      <span className="block text-xs text-ink/55">
+                      <span className="block text-xs text-ink/70">
                         {item2.kind === `salary` ? `Salário` : `Freela`}
                       </span>
                     </span>

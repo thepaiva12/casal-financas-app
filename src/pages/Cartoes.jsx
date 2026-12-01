@@ -36,16 +36,16 @@ export function CardsPage() {
       >
         Cartões de crédito
       </PageHeader>
-      <p className="text-sm text-ink/60 -mt-2 mb-5 max-w-2xl">
+      <p className="text-sm text-ink/70 -mt-2 mb-5 max-w-2xl">
         Lance as compras no cartão pelo botão <b>+ Gasto</b>, escolhendo o
         cartão em “Pagar com”. Cada fatura vira uma conta do mês em que vence,
         e as parcelas caem sozinhas nos meses seguintes.
       </p>
       {cartoes.length === 0 ? (
         <div className="box p-6 text-center">
-          <CreditCardIcon size={28} className="mx-auto text-ink/40 mb-2" />
+          <CreditCardIcon size={28} className="mx-auto text-ink/65 mb-2" />
           <p className="font-semibold">Nenhum cartão cadastrado</p>
-          <p className="text-sm text-ink/60 mb-4">
+          <p className="text-sm text-ink/70 mb-4">
             Cadastre o cartão com o dia do fechamento e do vencimento da fatura.
           </p>
           <button className="btn btn-ink" onClick={() => setEditando(`novo`)}>
@@ -105,7 +105,7 @@ function CardBlock({ card, onEdit }) {
             <h2 className="font-bold text-lg leading-tight flex items-center gap-2">
               {card.name} <MemberTag uid={card.owner} />
             </h2>
-            <p className="text-xs text-ink/55">
+            <p className="text-xs text-ink/70">
               Fecha dia {card.closingDay} · vence dia {card.dueDay}
             </p>
           </div>
@@ -126,7 +126,7 @@ function CardBlock({ card, onEdit }) {
             <span>
               Comprometido <Money cents={usado} className="font-semibold" />
             </span>
-            <span className="text-ink/60">
+            <span className="text-ink/70">
               Livre <Money cents={Math.max(0, card.limitCents - usado)} /> de{" "}
               <Money cents={card.limitCents} />
             </span>
@@ -139,7 +139,7 @@ function CardBlock({ card, onEdit }) {
       )}
 
       {meses.length === 0 ? (
-        <p className="text-sm text-ink/60">Nenhuma compra lançada neste cartão.</p>
+        <p className="text-sm text-ink/70">Nenhuma compra lançada neste cartão.</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Faturas">
@@ -174,7 +174,7 @@ function CardBlock({ card, onEdit }) {
                 <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                   <span className="min-w-0">
                     <span className="font-semibold block truncate">{p.description}</span>
-                    <span className="text-xs text-ink/55">
+                    <span className="text-xs text-ink/70">
                       {p.date.slice(8)}/{p.date.slice(5, 7)} ·{" "}
                       {p.fromBill
                         ? `conta fixa`
@@ -191,7 +191,7 @@ function CardBlock({ card, onEdit }) {
                       <span className="size-8" title="Conta paga no cartão: mude em Contas" />
                     ) : (
                       <button
-                        className="size-8 grid place-items-center rounded-xl text-ink/45 hover:text-[var(--danger-fg)] hover:bg-white/80"
+                        className="size-8 grid place-items-center rounded-xl text-ink/65 hover:text-[var(--danger-fg)] hover:bg-white/80"
                         aria-label={`Apagar ${p.description}`}
                         onClick={() => apagarCompra(p)}
                       >
@@ -203,7 +203,7 @@ function CardBlock({ card, onEdit }) {
               ))}
             </ul>
           </div>
-          <p className="text-xs text-ink/55 mt-2">
+          <p className="text-xs text-ink/70 mt-2">
             Para marcar a fatura como paga, vá em Contas de {monthLabel(mes)}.
           </p>
         </>
@@ -295,7 +295,7 @@ function CardForm({ card, onClose }) {
           />
         </div>
       )}
-      <p className="text-xs text-ink/55 mb-3">
+      <p className="text-xs text-ink/70 mb-3">
         Compras feitas no dia do fechamento ou depois vão para a fatura seguinte.
       </p>
       <button className="btn btn-ink w-full" onClick={salvar}>

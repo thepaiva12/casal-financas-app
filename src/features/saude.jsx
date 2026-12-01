@@ -90,7 +90,7 @@ export function ReserveCard() {
       }
     >
       {custo <= 0 ? (
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink/70">
           Cadastre as contas do mês para calcular quanto guardar.
         </p>
       ) : !meta ? (
@@ -108,7 +108,7 @@ export function ReserveCard() {
         <>
           <p className="hidden md:block text-3xl font-bold tracking-tight">
             {r.months.toLocaleString(`pt-BR`)}{" "}
-            <span className="text-base font-semibold text-ink/60">
+            <span className="text-base font-semibold text-ink/70">
               {r.months === 1 ? `mês` : `meses`} de custo fixo
             </span>
           </p>
@@ -125,22 +125,22 @@ export function ReserveCard() {
               title="3 meses"
             />
           </div>
-          <p className="flex justify-between text-xs md:text-[11px] text-ink/50 mt-1">
+          <p className="flex justify-between text-xs md:text-[11px] text-ink/65 mt-1">
             <span>0</span>
             <span>3 meses</span>
             <span>6 meses</span>
           </p>
           <p className="text-sm mt-3 flex justify-between">
-            <span className="text-ink/60">Guardado</span>
+            <span className="text-ink/70">Guardado</span>
             <Money cents={saldo} className="font-semibold" />
           </p>
           <p className="text-sm flex justify-between">
-            <span className="text-ink/60">Custo fixo/mês</span>
+            <span className="text-ink/70">Custo fixo/mês</span>
             <Money cents={custo} />
           </p>
           {r.missing > 0 && (
             <p className="text-sm flex justify-between">
-              <span className="text-ink/60">Falta para 6 meses</span>
+              <span className="text-ink/70">Falta para 6 meses</span>
               <Money cents={r.missing} />
             </p>
           )}
@@ -186,13 +186,13 @@ export function CategoryCard() {
       }
     >
       {total <= 0 ? (
-        <p className="text-sm text-ink/60">Nada lançado em contas ou gastos neste mês.</p>
+        <p className="text-sm text-ink/70">Nada lançado em contas ou gastos neste mês.</p>
       ) : (
         <>
         {/* celular: barra dividida por grupo + lista com letra normal */}
         <div className="sm:hidden">
           <p className="flex items-baseline justify-between text-sm">
-            <span className="text-ink/60">Total do mês</span>
+            <span className="text-ink/70">Total do mês</span>
             <Money cents={total} className="text-lg font-bold" />
           </p>
           <div className="flex h-3 rounded-full overflow-hidden gap-0.5 mt-2 mb-3" aria-hidden="true">
@@ -206,7 +206,7 @@ export function CategoryCard() {
                 <span className="size-3 rounded-full shrink-0" style={{ background: g.color }} />
                 <span className="flex-1 min-w-0 truncate">{g.label}</span>
                 <Money cents={g.cents} className="font-semibold whitespace-nowrap" />
-                <span className="text-xs text-ink/50 w-9 text-right num">
+                <span className="text-xs text-ink/65 w-9 text-right num">
                   {Math.round((g.cents / total) * 100)}%
                 </span>
               </li>
@@ -222,7 +222,7 @@ export function CategoryCard() {
                 <span className="size-2.5 sm:size-3 rounded-full shrink-0" style={{ background: g.color }} />
                 <span className="flex-1 min-w-0 font-semibold truncate">{g.label}</span>
                 <Money cents={g.cents} className="text-xs sm:text-sm whitespace-nowrap" />
-                <span className="hidden min-[400px]:inline text-xs md:text-[10px] sm:text-xs text-ink/50 w-7 sm:w-10 text-right num">
+                <span className="hidden min-[400px]:inline text-xs md:text-[10px] sm:text-xs text-ink/65 w-7 sm:w-10 text-right num">
                   {Math.round((g.cents / total) * 100)}%
                 </span>
               </li>
