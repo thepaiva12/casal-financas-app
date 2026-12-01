@@ -106,7 +106,7 @@ function MonthBars({ month, numbers }) {
         {rows.map((item) => (
           <div key={item.m} className="flex-1 h-full flex items-end">
             <div
-              className="w-full rounded-t-xl rounded-b-md transition-all"
+              className="w-full rounded-t-xl rounded-b-md transition-[height]"
               title={`${monthLabel(item.m)}`}
               style={{
                 height: `${Math.max(4, (item.out / max) * 100)}%`,

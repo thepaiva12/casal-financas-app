@@ -260,7 +260,7 @@ export function Tutorial() {
       {/* fundo escuro com "buraco" iluminado no alvo */}
       {hole ? (
         <div
-          className="absolute rounded-[26px] pointer-events-none transition-all duration-300 ease-out ring-2 ring-white/80"
+          className="absolute rounded-[26px] pointer-events-none transition-[top,left,width,height] duration-300 ease-out ring-2 ring-white/80"
           style={{ ...hole, boxShadow: `0 0 0 9999px rgb(11 31 75 / 0.55)` }}
         />
       ) : (
@@ -270,7 +270,7 @@ export function Tutorial() {
       <div className="absolute inset-0" />
 
       <div
-        className="absolute box-strong !bg-white/95 p-5 transition-all duration-300 ease-out"
+        className="absolute box-strong !bg-white/95 p-5 transition-[top,left,transform] duration-300 ease-out"
         style={cardStyle}
         aria-live="polite"
       >
@@ -286,7 +286,7 @@ export function Tutorial() {
         <p className="text-sm text-ink/70 leading-relaxed">{step.text}</p>
         <div className="bar !h-1.5 mt-4 mb-4" aria-hidden="true">
           <div
-            className="transition-all duration-300"
+            className="transition-[width] duration-300"
             style={{ width: `${((index + 1) / total) * 100}%` }}
           />
         </div>

@@ -58,7 +58,7 @@ function ProgressRing({ pct, size = 64 }) {
         stroke="var(--navy-2)"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - Math.min(100, pct) / 100)}
-        className="transition-all duration-500"
+        className="transition-[stroke-dashoffset] duration-500"
       />
     </svg>
   );

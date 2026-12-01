@@ -1284,11 +1284,6 @@ export function BillsPage() {
                 className={`rounded-full px-4 py-2.5 md:py-1.5 text-sm font-semibold flex items-center gap-2 transition-colors ${tab === t.key ? `selected` : `bg-white/60 border border-line text-ink/70 hover:text-ink`}`}
               >
                 {t.label}
-                <span
-                  className={`text-xs md:text-[11px] rounded-full px-1.5 ${tab === t.key ? `bg-white/20` : `bg-[var(--sky)]`}`}
-                >
-                  {counts[t.key]}
-                </span>
               </button>
             ))}
           </div>

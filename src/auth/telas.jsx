@@ -44,7 +44,7 @@ export function LoadingScreen({ feitos = 0, total = 0 }) {
           <>
             <div className="h-2 rounded-full bg-[var(--sky)] overflow-hidden mt-4">
               <div
-                className="h-full rounded-full bg-[var(--navy-2)] transition-all duration-300"
+                className="h-full rounded-full bg-[var(--navy-2)] transition-[width] duration-300"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -245,6 +245,13 @@ export function CreateOrJoinHousehold({ user }) {
       </div>
       <div className="box-strong p-5 mb-4">
         <h2 className="text-lg font-bold mb-2">Tenho um código</h2>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!isOpen && value6.trim())
+              value8(() => acceptInvite(user, value6, value2.trim()));
+          }}
+        >
         <input
           className="field num mb-3"
           placeholder="ABCDE-FGHJK"
@@ -253,14 +260,13 @@ export function CreateOrJoinHousehold({ user }) {
         />
 
         <button
+          type="submit"
           className="btn btn-ink w-full"
           disabled={isOpen || !value6.trim()}
-          onClick={() =>
-            value8(() => acceptInvite(user, value6, value2.trim()))
-          }
         >
           Entrar no lar
         </button>
+        </form>
       </div>
       <div className="box-strong p-5">
         <h2 className="text-lg font-bold mb-1">Começar</h2>
@@ -268,6 +274,13 @@ export function CreateOrJoinHousehold({ user }) {
           Use sozinho(a) ou em casal. Você pode convidar seu parceiro(a) quando
           quiser, em Configurações.
         </p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!isOpen && value4.trim())
+              value8(() => createHousehold(user, value4.trim(), value2.trim()));
+          }}
+        >
         <input
           className="field mb-3"
           placeholder="Minhas finanças ou Casa Ana e Bruno"
@@ -276,14 +289,13 @@ export function CreateOrJoinHousehold({ user }) {
         />
 
         <button
+          type="submit"
           className="btn w-full"
           disabled={isOpen || !value4.trim()}
-          onClick={() =>
-            value8(() => createHousehold(user, value4.trim(), value2.trim()))
-          }
         >
           Começar
         </button>
+        </form>
       </div>
       {selectedItem && (
         <p className="danger p-2 mt-4 text-sm font-bold">

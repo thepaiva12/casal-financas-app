@@ -176,6 +176,13 @@ export function useStoreActions(e, t, n) {
   useEffect(() => {
     // o tema do app é a cor de quem está usando
     document.documentElement.dataset.theme = myColor;
+    const topo = getComputedStyle(document.documentElement)
+      .getPropertyValue(`--bg-top`)
+      .trim();
+    if (topo)
+      document
+        .querySelector(`meta[name="theme-color"]`)
+        ?.setAttribute(`content`, topo);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, myColor);
     } catch {}

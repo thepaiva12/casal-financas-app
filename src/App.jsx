@@ -180,7 +180,7 @@ export function Layout() {
     // rótulos somem deslizando quando o menu fecha
     hideWhenCollapsed = `overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${collapsed ? `max-w-0 opacity-0` : `max-w-48 opacity-100`}`,
     a = ({ isActive }) =>
-      `flex items-center py-2.5 rounded-2xl font-semibold text-sm transition-all duration-300 ${collapsed ? `px-0 justify-center gap-0` : `px-3.5 gap-3`} ${isActive ? `selected` : `text-ink/70 hover:bg-white/70 hover:text-ink`}`,
+      `flex items-center py-2.5 rounded-2xl font-semibold text-sm transition-[padding,gap,background-color,color] duration-300 ${collapsed ? `px-0 justify-center gap-0` : `px-3.5 gap-3`} ${isActive ? `selected` : `text-ink/70 hover:bg-white/70 hover:text-ink`}`,
     mobileLink = ({ isActive }) =>
       `flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-semibold text-sm transition-colors ${isActive ? `selected` : `text-ink/70 hover:bg-white/70 hover:text-ink`}`;
   // "Lançar gasto" da tela inicial do celular abre o mesmo formulário
@@ -196,7 +196,7 @@ export function Layout() {
     >
       <aside className="hidden md:flex flex-col glass rounded-[28px] shadow-[var(--shadow)] m-4 mr-0 p-4 gap-1 sticky top-4 h-[calc(100dvh-2rem)]">
         <div
-          className={`flex items-center transition-all duration-300 ${collapsed ? `flex-col gap-1.5 mb-3` : `gap-1.5 px-1 mb-6`}`}
+          className={`flex items-center transition-[gap,margin,padding] duration-300 ${collapsed ? `flex-col gap-1.5 mb-3` : `gap-1.5 px-1 mb-6`}`}
         >
           <Avatar src={photo} name={myName} className="size-10 shrink-0" />
           <span
@@ -213,7 +213,7 @@ export function Layout() {
             onClick={leave}
             aria-label={leaveLabel}
             title={leaveLabel}
-            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/65 hover:text-[var(--danger-fg)] hover:bg-[var(--danger-bg)] active:scale-95 transition-all"
+            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/65 hover:text-[var(--danger-fg)] hover:bg-[var(--danger-bg)] active:scale-95 transition-[color,background-color,transform]"
           >
             <LogOutIcon size={18} strokeWidth={1.75} />
           </button>
@@ -222,7 +222,7 @@ export function Layout() {
             aria-label={collapsed ? `Abrir menu` : `Fechar menu`}
             aria-expanded={!collapsed}
             title={collapsed ? `Abrir menu` : `Fechar menu`}
-            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/65 hover:text-ink hover:bg-white/80 active:scale-95 transition-all"
+            className="size-8 shrink-0 rounded-xl grid place-items-center text-ink/65 hover:text-ink hover:bg-white/80 active:scale-95 transition-[color,background-color,transform]"
           >
             {collapsed ? (
               <PanelLeftOpenIcon size={19} strokeWidth={1.75} />
@@ -232,7 +232,7 @@ export function Layout() {
           </button>
         </div>
         <p
-          className={`label px-3 overflow-hidden transition-all duration-300 ${collapsed ? `h-0 mb-0 opacity-0` : `h-4 mb-1`}`}
+          className={`label px-3 overflow-hidden transition-[height,margin,opacity] duration-300 ${collapsed ? `h-0 mb-0 opacity-0` : `h-4 mb-1`}`}
         >
           Menu
         </p>
@@ -262,7 +262,7 @@ export function Layout() {
         </nav>
         <button
           data-tour="novo-gasto"
-          className={`btn btn-ink mt-auto w-full py-3 transition-all duration-300 ${collapsed ? `!px-0 !gap-0` : ``}`}
+          className={`btn btn-ink mt-auto w-full py-3 transition-[padding,gap] duration-300 ${collapsed ? `!px-0 !gap-0` : ``}`}
           onClick={() => n(true)}
           aria-label="Novo gasto"
           title={collapsed ? `Novo gasto` : undefined}
@@ -271,7 +271,7 @@ export function Layout() {
           <span className={hideWhenCollapsed}>&nbsp;Gasto</span>
         </button>
         <Assinatura
-          className={`text-center transition-all duration-300 ${collapsed ? `h-0 opacity-0 overflow-hidden` : `mt-3`}`}
+          className={`text-center transition-[height,margin,opacity] duration-300 ${collapsed ? `h-0 opacity-0 overflow-hidden` : `mt-3`}`}
         />
       </aside>
       <div className="flex flex-col min-w-0">
