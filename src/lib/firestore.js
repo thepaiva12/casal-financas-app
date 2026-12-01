@@ -93,9 +93,17 @@ export function createRemoteApi(e, t, n) {
       });
       c.set(a(n), o(n));
       if (gravacoesPausadas) return;
-      c.commit().catch((err) => {
-        opts.onError?.(err);
+      const ref = i(e, String(id));
+      c.commit().catch(async (err) => {
         fail(`criar ${e}/${id}`, opts.silent)(err);
+        if (!opts.onError) return;
+        // Recusado porque o outro celular criou o mesmo item antes? Então não é erro.
+        let existe = false;
+        if (err?.code === `permission-denied`)
+          try {
+            existe = (await getDocFromServer(ref)).exists();
+          } catch {}
+        opts.onError(err, { existe });
       });
     },
     update(e, n, c, l) {

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { describeEvent, formatDateTime } from "../components/DetalhesItem";
 import { MemberTag, Modal } from "../components/ui";
-import { goalBalance, weeklyBudget } from "../lib/calculos";
+import { goalBalance, weekOverspend, weeklyPlan } from "../lib/calculos";
 import { addDays, monthOf, today } from "../lib/datas";
 import { useMonth } from "../store/mes";
 import { useMemberName, useMonthData, useStore } from "../store/store";
@@ -118,7 +118,10 @@ export function useNotices() {
     let items = value3.data.expenses.filter(
         (item) => !item.deletedAt && !item.fundedByGoal,
       ),
-      value4 = weeklyBudget(value3.available.couple, value2, value, items);
+      value4 = weekOverspend(
+        weeklyPlan(value3.available.couple, value2, items, value),
+        value3.available.couple,
+      );
     return buildNotices({
       me: state.me,
       today: value,
@@ -132,7 +135,7 @@ export function useNotices() {
         ...limitUsage(spent.get(event.target) ?? 0, event.amountCents),
       })),
       week: {
-        over: value4.spent - value4.canSpend,
+        over: value4.over,
         index: value4.index,
         month: value2,
       },

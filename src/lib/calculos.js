@@ -222,6 +222,14 @@ export function weeklyPlan(available, month, expenses, todayISO) {
   };
 }
 
+// Aviso "passaram do valor da semana": a mesma conta do painel (weeklyPlan).
+// Sem dinheiro disponível ou fora do mês, não avisa.
+export function weekOverspend(plan, available) {
+  const atual = plan?.current;
+  if (!atual || available <= 0) return { over: 0, index: atual?.index ?? null };
+  return { over: Math.max(0, atual.spent - plan.perWeek), index: atual.index };
+}
+
 export function leftover(e) {
   return e.incomes - e.bills;
 }

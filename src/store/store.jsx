@@ -237,8 +237,10 @@ export function useStoreActions(e, t, n) {
               silent: true,
               // recusado (ex.: a cobrança deste mês já existiu e foi apagada):
               // a conta passa a pular este mês, para não tentar de novo a cada abertura
-              onError: (err) => {
+              onError: (err, info) => {
                 if (err?.code !== `permission-denied`) return;
+                // o outro celular criou a mesma cobrança antes: está tudo certo
+                if (info?.existe) return;
                 const meses = new Set(i.skipMonths ?? []);
                 if (meses.has(t)) return;
                 meses.add(t);
